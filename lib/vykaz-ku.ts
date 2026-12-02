@@ -170,3 +170,33 @@ export const VYKAZ_ROWS: { key: keyof VykazMonthValues; label: string }[] = [
 export function displayValue(v: number | null): string {
   return v === null ? 'N/A' : String(v)
 }
+
+/**
+ * Hodnoty výkazu za měsíc pro zobrazení / PDF: přednostně zmrazený snapshot,
+ * jinak živý dopočet (computeVykazMonth). Sdílí stránka i PDF export.
+ */
+export async function loadVykazValues(
+  supabase: any,
+  m: VykazMonth,
+): Promise<{ values: VykazMonthValues; source: 'snapshot' | 'live'; capturedAt: string | null }> {
+  const { data: snap } = await supabase
+    .from('vykaz_ku_snapshot')
+    .select('std_36, jiny_38, indiv_41, druzina_pocet, obed_pocet, captured_at')
+    .eq('period', periodKey(m))
+    .maybeSingle()
+
+  if (snap) {
+    return {
+      values: {
+        std_36: snap.std_36,
+        jiny_38: snap.jiny_38,
+        indiv_41: snap.indiv_41,
+        druzina_pocet: snap.druzina_pocet,
+        obed_pocet: snap.obed_pocet,
+      },
+      source: 'snapshot',
+      capturedAt: snap.captured_at,
+    }
+  }
+  return { values: await computeVykazMonth(supabase, m), source: 'live', capturedAt: null }
+}

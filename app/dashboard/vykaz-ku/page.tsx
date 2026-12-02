@@ -12,8 +12,8 @@
 
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import {
-  computeVykazMonth, lastClosedReportMonth, periodKey, monthLabel,
-  VYKAZ_ROWS, displayValue, type VykazMonthValues,
+  loadVykazValues, lastClosedReportMonth, monthLabel,
+  VYKAZ_ROWS, displayValue,
 } from '@/lib/vykaz-ku'
 
 export const metadata = { title: 'Měsíční výkaz pro KÚ — IS Nilsson' }
@@ -39,33 +39,9 @@ export default async function VykazKuPage() {
   }
 
   const month = lastClosedReportMonth(new Date())
-  const period = periodKey(month)
 
   // Přednostně zmrazený snapshot; jinak živý dopočet (jen pro zobrazení).
-  const { data: snapRaw } = await supabase
-    .from('vykaz_ku_snapshot')
-    .select('std_36, jiny_38, indiv_41, druzina_pocet, obed_pocet, captured_at')
-    .eq('period', period)
-    .maybeSingle()
-
-  let values: VykazMonthValues
-  let source: 'snapshot' | 'live'
-  let capturedAt: string | null = null
-
-  if (snapRaw) {
-    values = {
-      std_36: snapRaw.std_36,
-      jiny_38: snapRaw.jiny_38,
-      indiv_41: snapRaw.indiv_41,
-      druzina_pocet: snapRaw.druzina_pocet,
-      obed_pocet: snapRaw.obed_pocet,
-    }
-    source = 'snapshot'
-    capturedAt = snapRaw.captured_at
-  } else {
-    values = await computeVykazMonth(supabase, month)
-    source = 'live'
-  }
+  const { values, source, capturedAt } = await loadVykazValues(supabase, month)
 
   // Počet dosavadních zmrazených měsíců (řídí dostupnost CSV).
   const { count: snapCount } = await supabase
@@ -111,8 +87,23 @@ export default async function VykazKuPage() {
         <p>Za červenec a srpen se výkaz nesestavuje.</p>
       </div>
 
-      {/* CSV souhrn */}
-      <div className="border-t border-gray-100 dark:border-stone-800 pt-5">
+      {/* PDF formulář KÚ + CSV souhrn */}
+      <div className="border-t border-gray-100 dark:border-stone-800 pt-5 space-y-4">
+        <div>
+          <a
+            href="/dashboard/vykaz-ku/pdf"
+            className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m-9 6h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Stáhnout PDF — hlášení výkonů za {monthLabel(month)}
+          </a>
+          <p className="mt-1.5 text-xs text-gray-500 dark:text-stone-400">
+            Formulář KÚ Ústeckého kraje s dnešním datem; obědy se uvádějí u ŠJ SŠ veřejná (dovoz z HŠ, OA a SPŠ Teplice). Elektronický podpis doplníte v PDF prohlížeči.
+          </p>
+        </div>
+
         {hasCsv ? (
           <a
             href="/dashboard/vykaz-ku/csv"
