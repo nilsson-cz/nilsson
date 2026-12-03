@@ -445,6 +445,27 @@ export const NAV_ITEMS: NavItem[] = [
     tint: T.amber,
   },
   {
+    // Schránka důvěry: jen metodik a čtenáři podnětů (ne celý sbor — vyloučený nesmí nic tušit).
+    href: '/dashboard/duvera',
+    label: 'Schránka důvěry',
+    icon: Icons.lock,
+    roles: ['metodik_prevence', 'duvera_ctenar'],
+    // Hlavní menu pro všechny, kdo ji vidí: rozcestníky (Další / Správa školy)
+    // odvozenou roli duvera_ctenar neznají.
+    primaryFor: ['metodik_prevence', 'duvera_ctenar'],
+    desc: 'Podněty ze schránky důvěry, které můžete číst',
+    tint: T.violet,
+  },
+  {
+    href: '/dashboard/duvera/prehled',
+    label: 'Schránka důvěry — přehled',
+    icon: Icons.lock,
+    roles: ['director'],
+    primaryFor: [],
+    desc: 'Metadata podnětů (bez obsahu), kontrola schránky, nastavení',
+    tint: T.violet,
+  },
+  {
     href: '/dashboard/urazy',
     label: 'Úrazy',
     icon: Icons.urazy,

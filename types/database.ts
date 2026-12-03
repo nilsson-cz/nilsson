@@ -19,6 +19,7 @@ export type Database = {
           campaign_id: string
           guardian_id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           guardian_id: string
@@ -58,6 +59,7 @@ export type Database = {
           target_type: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body_html?: string | null
           body_text?: string | null
@@ -106,6 +108,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id: string
           email_address: string
@@ -156,6 +159,7 @@ export type Database = {
           typ: string
           zaznam_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           datum: string
@@ -191,6 +195,7 @@ export type Database = {
           code: number
           name_cs: string
         }
+        ComputedFields: never
         Insert: {
           code: number
           name_cs: string
@@ -211,6 +216,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -250,6 +256,7 @@ export type Database = {
         Row: {
           id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
         }
@@ -279,6 +286,7 @@ export type Database = {
           time_from: string | null
           time_to: string | null
         }
+        ComputedFields: never
         Insert: {
           cancelled_at?: string | null
           cancelled_by_guardian_id?: string | null
@@ -373,6 +381,7 @@ export type Database = {
           updated_at: string
           validated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           cislo: string
           country?: string
@@ -435,6 +444,7 @@ export type Database = {
           status: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           absence_request_id?: string | null
           created_at?: string
@@ -499,6 +509,7 @@ export type Database = {
           bozp_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           bozp_id: string
           student_id: string
@@ -534,6 +545,7 @@ export type Database = {
           popis: string
           school_year: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -568,6 +580,7 @@ export type Database = {
           guardian_id: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           email_at_send?: string | null
           guardian_id: string
@@ -601,6 +614,7 @@ export type Database = {
           post_id: string
           staff_id: string
         }
+        ComputedFields: never
         Insert: {
           email_at_send?: string | null
           post_id: string
@@ -634,6 +648,7 @@ export type Database = {
           post_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           post_id: string
@@ -685,6 +700,7 @@ export type Database = {
           valid_from: string
           valid_until: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -746,6 +762,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           body: string
           code: string
@@ -796,6 +813,7 @@ export type Database = {
           student_id: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decided_at?: string
@@ -854,6 +872,7 @@ export type Database = {
           school_year: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -899,6 +918,7 @@ export type Database = {
           discord_channel_id: string
           group_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           discord_channel_id: string
@@ -926,6 +946,7 @@ export type Database = {
           poradi: number | null
           spis_id: string
         }
+        ComputedFields: never
         Insert: {
           datum_zarazeni?: string
           dokument_id: string
@@ -978,7 +999,7 @@ export type Database = {
           poradove_cislo: number
           poznamka: string | null
           predmet: string
-          prilohy: Json
+          prilohy: NonNullable<Json>
           rok: number
           skartacni_lhuta_let: number | null
           skartacni_znak:
@@ -998,6 +1019,7 @@ export type Database = {
           zpusob_doruceni: Database["public"]["Enums"]["zpusob_doruceni"] | null
           zpusob_vyrizeni: Database["public"]["Enums"]["zpusob_vyrizeni"] | null
         }
+        ComputedFields: never
         Insert: {
           cislo_jednaci: string
           created_at?: string
@@ -1013,7 +1035,7 @@ export type Database = {
           poradove_cislo: number
           poznamka?: string | null
           predmet: string
-          prilohy?: Json
+          prilohy?: NonNullable<Json>
           rok: number
           skartacni_lhuta_let?: number | null
           skartacni_znak?:
@@ -1052,7 +1074,7 @@ export type Database = {
           poradove_cislo?: number
           poznamka?: string | null
           predmet?: string
-          prilohy?: Json
+          prilohy?: NonNullable<Json>
           rok?: number
           skartacni_lhuta_let?: number | null
           skartacni_znak?:
@@ -1126,6 +1148,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1174,6 +1197,7 @@ export type Database = {
           updated_at: string
           vyzvedavajici_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cas_odchodu?: string | null
           cas_prichodu?: string | null
@@ -1253,6 +1277,7 @@ export type Database = {
           unenrolled_by: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_from: string
@@ -1325,6 +1350,7 @@ export type Database = {
           name: string
           school_year: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1349,6 +1375,7 @@ export type Database = {
           oddeleni_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cas_do: string
           cas_od: string
@@ -1385,6 +1412,7 @@ export type Database = {
           prihlaska_id: string
           telefon: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1431,6 +1459,7 @@ export type Database = {
           submitted_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decided_at?: string | null
@@ -1523,6 +1552,7 @@ export type Database = {
           unlocked_at: string | null
           unlocked_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1578,6 +1608,7 @@ export type Database = {
           telefon: string
           zruseno_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enrollment_id: string
@@ -1618,6 +1649,7 @@ export type Database = {
           school_year: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cas_do?: string | null
           cas_od?: string | null
@@ -1665,6 +1697,7 @@ export type Database = {
           pole: string
           zaznam_id: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by: string
@@ -1713,10 +1746,11 @@ export type Database = {
           odesilatel_id_ds: string | null
           odesilatel_nazev: string | null
           predmet: string | null
-          raw_payload: Json
+          raw_payload: NonNullable<Json>
           typ_zpravy: string | null
           zpracovano: boolean
         }
+        ComputedFields: never
         Insert: {
           chyba?: string | null
           created_at?: string
@@ -1727,7 +1761,7 @@ export type Database = {
           odesilatel_id_ds?: string | null
           odesilatel_nazev?: string | null
           predmet?: string | null
-          raw_payload: Json
+          raw_payload: NonNullable<Json>
           typ_zpravy?: string | null
           zpracovano?: boolean
         }
@@ -1741,7 +1775,7 @@ export type Database = {
           odesilatel_id_ds?: string | null
           odesilatel_nazev?: string | null
           predmet?: string | null
-          raw_payload?: Json
+          raw_payload?: NonNullable<Json>
           typ_zpravy?: string | null
           zpracovano?: boolean
         }
@@ -1762,6 +1796,406 @@ export type Database = {
           },
         ]
       }
+      duvera_audit: {
+        Row: {
+          akce: string
+          at: string
+          detail: Json | null
+          id: number
+          podnet_id: string
+          staff_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          akce: string
+          at?: string
+          detail?: Json | null
+          id?: number
+          podnet_id: string
+          staff_id?: string | null
+        }
+        Update: {
+          akce?: string
+          at?: string
+          detail?: Json | null
+          id?: number
+          podnet_id?: string
+          staff_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duvera_audit_podnet_id_fkey"
+            columns: ["podnet_id"]
+            isOneToOne: false
+            referencedRelation: "duvera_podnet"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duvera_audit_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duvera_ctenar: {
+        Row: {
+          created_at: string
+          duvod_enc: string | null
+          podnet_id: string
+          pridal: string | null
+          role: string
+          staff_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          duvod_enc?: string | null
+          podnet_id: string
+          pridal?: string | null
+          role: string
+          staff_id: string
+        }
+        Update: {
+          created_at?: string
+          duvod_enc?: string | null
+          podnet_id?: string
+          pridal?: string | null
+          role?: string
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duvera_ctenar_podnet_id_fkey"
+            columns: ["podnet_id"]
+            isOneToOne: false
+            referencedRelation: "duvera_podnet"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duvera_ctenar_pridal_fkey"
+            columns: ["pridal"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duvera_ctenar_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duvera_kontrola: {
+        Row: {
+          created_at: string
+          datum: string
+          druha_osoba: string | null
+          id: string
+          pocet_listku: number
+          poznamka: string | null
+          staff_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          datum: string
+          druha_osoba?: string | null
+          id?: string
+          pocet_listku?: number
+          poznamka?: string | null
+          staff_id: string
+        }
+        Update: {
+          created_at?: string
+          datum?: string
+          druha_osoba?: string | null
+          id?: string
+          pocet_listku?: number
+          poznamka?: string | null
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duvera_kontrola_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duvera_mesicni_zprava: {
+        Row: {
+          data: NonNullable<Json>
+          komentar: string | null
+          mesic: string
+          zverejneno_at: string
+          zverejnil: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          komentar?: string | null
+          mesic: string
+          zverejneno_at?: string
+          zverejnil: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          komentar?: string | null
+          mesic?: string
+          zverejneno_at?: string
+          zverejnil?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duvera_mesicni_zprava_zverejnil_fkey"
+            columns: ["zverejnil"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duvera_nastaveni: {
+        Row: {
+          fotky: NonNullable<Json>
+          id: boolean
+          lhuta_eskalace_dny: number
+          lhuta_pripominka_dny: number
+          max_vyloucenych: number
+          nahradnici: string[]
+          retence_mesice: number
+          updated_at: string
+          uzky_seznam: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          fotky?: NonNullable<Json>
+          id?: boolean
+          lhuta_eskalace_dny?: number
+          lhuta_pripominka_dny?: number
+          max_vyloucenych?: number
+          nahradnici?: string[]
+          retence_mesice?: number
+          updated_at?: string
+          uzky_seznam?: string[]
+        }
+        Update: {
+          fotky?: NonNullable<Json>
+          id?: boolean
+          lhuta_eskalace_dny?: number
+          lhuta_pripominka_dny?: number
+          max_vyloucenych?: number
+          nahradnici?: string[]
+          retence_mesice?: number
+          updated_at?: string
+          uzky_seznam?: string[]
+        }
+        Relationships: []
+      }
+      duvera_overeni: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          kod_hash: string
+          pokusy: number
+          pouzito_at: string | null
+          staff_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          kod_hash: string
+          pokusy?: number
+          pouzito_at?: string | null
+          staff_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kod_hash?: string
+          pokusy?: number
+          pouzito_at?: string | null
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duvera_overeni_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duvera_podnet: {
+        Row: {
+          anonymizovano_at: string | null
+          code_hmac: string | null
+          created_at: string
+          id: string
+          pisatel_navrh_uzavrit_at: string | null
+          posledni_pisatel_at: string | null
+          posledni_skola_at: string | null
+          prijato_datum: string
+          pripominka_stupen: number
+          prvni_reakce_at: string | null
+          smazat_po: string | null
+          stav: string
+          tema: string | null
+          trida_text: string | null
+          typ_pisatele: string
+          uzavreno_at: string | null
+          vyrazeno_at: string | null
+          zdroj: string
+        }
+        ComputedFields: never
+        Insert: {
+          anonymizovano_at?: string | null
+          code_hmac?: string | null
+          created_at?: string
+          id?: string
+          pisatel_navrh_uzavrit_at?: string | null
+          posledni_pisatel_at?: string | null
+          posledni_skola_at?: string | null
+          prijato_datum?: string
+          pripominka_stupen?: number
+          prvni_reakce_at?: string | null
+          smazat_po?: string | null
+          stav?: string
+          tema?: string | null
+          trida_text?: string | null
+          typ_pisatele?: string
+          uzavreno_at?: string | null
+          vyrazeno_at?: string | null
+          zdroj: string
+        }
+        Update: {
+          anonymizovano_at?: string | null
+          code_hmac?: string | null
+          created_at?: string
+          id?: string
+          pisatel_navrh_uzavrit_at?: string | null
+          posledni_pisatel_at?: string | null
+          posledni_skola_at?: string | null
+          prijato_datum?: string
+          pripominka_stupen?: number
+          prvni_reakce_at?: string | null
+          smazat_po?: string | null
+          stav?: string
+          tema?: string | null
+          trida_text?: string | null
+          typ_pisatele?: string
+          uzavreno_at?: string | null
+          vyrazeno_at?: string | null
+          zdroj?: string
+        }
+        Relationships: []
+      }
+      duvera_pokus: {
+        Row: {
+          druh: string
+          klic: string
+          okno: string
+          pocet: number
+        }
+        ComputedFields: never
+        Insert: {
+          druh: string
+          klic: string
+          okno: string
+          pocet?: number
+        }
+        Update: {
+          druh?: string
+          klic?: string
+          okno?: string
+          pocet?: number
+        }
+        Relationships: []
+      }
+      duvera_zavazek: {
+        Row: {
+          potvrzeno_at: string
+          staff_id: string
+          verze: number
+        }
+        ComputedFields: never
+        Insert: {
+          potvrzeno_at?: string
+          staff_id: string
+          verze: number
+        }
+        Update: {
+          potvrzeno_at?: string
+          staff_id?: string
+          verze?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duvera_zavazek_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duvera_zprava: {
+        Row: {
+          autor: string
+          body_enc: string
+          created_at: string
+          id: string
+          interni: boolean
+          podnet_id: string
+          staff_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          autor: string
+          body_enc: string
+          created_at?: string
+          id?: string
+          interni?: boolean
+          podnet_id: string
+          staff_id?: string | null
+        }
+        Update: {
+          autor?: string
+          body_enc?: string
+          created_at?: string
+          id?: string
+          interni?: boolean
+          podnet_id?: string
+          staff_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duvera_zprava_podnet_id_fkey"
+            columns: ["podnet_id"]
+            isOneToOne: false
+            referencedRelation: "duvera_podnet"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duvera_zprava_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_events: {
         Row: {
           email_address: string
@@ -1774,6 +2208,7 @@ export type Database = {
           source_id: string
           source_type: string
         }
+        ComputedFields: never
         Insert: {
           email_address: string
           event_type: string
@@ -1871,7 +2306,13 @@ export type Database = {
           vyzaduje_specialistu: boolean
           zdravotni_omezeni: string | null
           zdravotni_pojistovna: string | null
+          enrollment_msmt_predvyplneni: {
+            izop: string
+            kod_zahajeni: string
+            odhl: string
+          } | null
         }
+        ComputedFields: "enrollment_msmt_predvyplneni"
         Insert: {
           budouci_rocnik?: number | null
           created_at?: string
@@ -2059,6 +2500,7 @@ export type Database = {
           rozhodl_user_id: string | null
           rozhodnuti: Database["public"]["Enums"]["enrollment_rozhodnuti"]
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           cilovy_school_year?: string | null
@@ -2137,6 +2579,7 @@ export type Database = {
           stav: Database["public"]["Enums"]["enrollment_guardian_stav"]
           telefon: string | null
         }
+        ComputedFields: never
         Insert: {
           address_cislo?: string | null
           address_kontaktni_cislo?: string | null
@@ -2225,6 +2668,7 @@ export type Database = {
           rok_zapisu: number
           zdroj_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2252,6 +2696,7 @@ export type Database = {
           updated_by: string | null
           zapis_otevren: boolean
         }
+        ComputedFields: never
         Insert: {
           id?: number
           okno_do?: string | null
@@ -2275,6 +2720,7 @@ export type Database = {
           dalsi: number
           rok: number
         }
+        ComputedFields: never
         Insert: {
           dalsi?: number
           rok: number
@@ -2291,6 +2737,7 @@ export type Database = {
           kod_agendy: string
           rok: number
         }
+        ComputedFields: never
         Insert: {
           dalsi?: number
           kod_agendy: string
@@ -2306,7 +2753,7 @@ export type Database = {
       essl_transakce: {
         Row: {
           created_at: string
-          detail: Json
+          detail: NonNullable<Json>
           dokument_id: string | null
           id: number
           operace: Database["public"]["Enums"]["essl_operace"]
@@ -2315,9 +2762,10 @@ export type Database = {
           uzivatel_id: string | null
           uzivatel_popis: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           dokument_id?: string | null
           id?: never
           operace: Database["public"]["Enums"]["essl_operace"]
@@ -2328,7 +2776,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           dokument_id?: string | null
           id?: never
           operace?: Database["public"]["Enums"]["essl_operace"]
@@ -2381,6 +2829,7 @@ export type Database = {
           school_year: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -2425,6 +2874,7 @@ export type Database = {
           valid_from: string
           valid_to: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -2467,6 +2917,7 @@ export type Database = {
           name: string
           school_year: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2488,6 +2939,7 @@ export type Database = {
           mute_non_urgent: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           channel_mode?: string
           guardian_id: string
@@ -2518,10 +2970,11 @@ export type Database = {
           nabidka_profese: boolean
           nabidka_upresneni: string | null
           nabidka_workshop: boolean
-          sourozenci_mimo_skolu: Json
+          sourozenci_mimo_skolu: NonNullable<Json>
           updated_at: string
           zavazne_sdeleni: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           guardian_id: string
@@ -2529,7 +2982,7 @@ export type Database = {
           nabidka_profese?: boolean
           nabidka_upresneni?: string | null
           nabidka_workshop?: boolean
-          sourozenci_mimo_skolu?: Json
+          sourozenci_mimo_skolu?: NonNullable<Json>
           updated_at?: string
           zavazne_sdeleni?: string | null
         }
@@ -2540,7 +2993,7 @@ export type Database = {
           nabidka_profese?: boolean
           nabidka_upresneni?: string | null
           nabidka_workshop?: boolean
-          sourozenci_mimo_skolu?: Json
+          sourozenci_mimo_skolu?: NonNullable<Json>
           updated_at?: string
           zavazne_sdeleni?: string | null
         }
@@ -2569,6 +3022,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_box_id?: string | null
@@ -2608,6 +3062,7 @@ export type Database = {
           old_data: Json | null
           operation: string
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string
           changed_at?: string
@@ -2639,6 +3094,7 @@ export type Database = {
           poznamka: string | null
           typ: Database["public"]["Enums"]["jmenny_typ"]
         }
+        ComputedFields: never
         Insert: {
           adresa?: string | null
           created_at?: string
@@ -2685,6 +3141,7 @@ export type Database = {
           updated_at: string
           vystup_id: string
         }
+        ComputedFields: never
         Insert: {
           autor_id?: string | null
           created_at?: string
@@ -2738,6 +3195,7 @@ export type Database = {
           menu_date: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2770,6 +3228,7 @@ export type Database = {
           id: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2810,6 +3269,7 @@ export type Database = {
           valid_from: string
           valid_to: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2855,6 +3315,7 @@ export type Database = {
           week_start: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           menu_date: string
@@ -2889,6 +3350,7 @@ export type Database = {
           id: string
           option_no: number
         }
+        ComputedFields: never
         Insert: {
           allergens?: number[]
           day_id: string
@@ -2925,6 +3387,7 @@ export type Database = {
           status: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           cancelled_at?: string | null
           cancelled_by?: string | null
@@ -2966,6 +3429,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           age_category: string
           id?: string
@@ -2995,6 +3459,7 @@ export type Database = {
           sms_ok: boolean
           younger: number | null
         }
+        ComputedFields: never
         Insert: {
           detail?: string | null
           meal_count: number
@@ -3026,6 +3491,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: number
           report_phone?: string | null
@@ -3057,6 +3523,7 @@ export type Database = {
           updated_at: string
           vystup_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hodnotil_id?: string | null
@@ -3122,6 +3589,7 @@ export type Database = {
           stupen_old: Database["public"]["Enums"]["stupen_zvladnuti"] | null
           vystup_id: string
         }
+        ComputedFields: never
         Insert: {
           akce: string
           auth_user_id?: string | null
@@ -3179,6 +3647,7 @@ export type Database = {
           occurred_at: string
           recipient_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: never
           kind: Database["public"]["Enums"]["micro_event_kind"]
@@ -3208,6 +3677,7 @@ export type Database = {
           group_id: string
           message_id: string
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           message_id: string
@@ -3242,6 +3712,7 @@ export type Database = {
           message_id: string
           staff_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           at?: string
@@ -3310,6 +3781,7 @@ export type Database = {
           updated_at: string
           urgent: boolean
         }
+        ComputedFields: never
         Insert: {
           author_staff_id: string
           body?: string
@@ -3395,6 +3867,7 @@ export type Database = {
           message_id: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           label: string
@@ -3426,6 +3899,7 @@ export type Database = {
           student_id: string
           voted_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: never
           message_id: string
@@ -3480,6 +3954,7 @@ export type Database = {
           recipient_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           message_id: string
@@ -3538,6 +4013,7 @@ export type Database = {
           token_expires_at: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           best_state?: number
           created_at?: string
@@ -3594,6 +4070,7 @@ export type Database = {
           received_at: string
           recipient_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           channel: string
@@ -3637,6 +4114,7 @@ export type Database = {
           kod: string
           nazev: string | null
         }
+        ComputedFields: never
         Insert: {
           druh: string
           kod: string
@@ -3661,6 +4139,7 @@ export type Database = {
           updated_by: string | null
           vyloucit: boolean
         }
+        ComputedFields: never
         Insert: {
           cil_akce_id?: string | null
           cil_cinnost_id?: string | null
@@ -3749,6 +4228,7 @@ export type Database = {
           zakazka: string | null
           zuctovano: boolean | null
         }
+        ComputedFields: never
         Insert: {
           castka: number
           cinnost_abra?: string | null
@@ -3818,6 +4298,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           castka: number
           cil_akce_id?: string | null
@@ -3894,6 +4375,7 @@ export type Database = {
           zacatek: string
           zmenenych: number
         }
+        ComputedFields: never
         Insert: {
           chyba?: string | null
           id: string
@@ -3939,6 +4421,7 @@ export type Database = {
           typ: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           abra_zakazka?: string | null
           archiv?: boolean
@@ -3978,6 +4461,7 @@ export type Database = {
           akce_id: string
           ss_kod: string
         }
+        ComputedFields: never
         Insert: {
           akce_id: string
           ss_kod: string
@@ -4005,6 +4489,7 @@ export type Database = {
           nazev: string
           poradi: number
         }
+        ComputedFields: never
         Insert: {
           aktivni?: boolean
           created_at?: string
@@ -4033,6 +4518,7 @@ export type Database = {
           nazev: string
           poradi: number
         }
+        ComputedFields: never
         Insert: {
           aktivni?: boolean
           cinnost_id?: string | null
@@ -4066,6 +4552,7 @@ export type Database = {
           balik_id: string
           kategorie_id: string
         }
+        ComputedFields: never
         Insert: {
           balik_id: string
           kategorie_id: string
@@ -4096,6 +4583,7 @@ export type Database = {
           balik_id: string
           polozka_id: string
         }
+        ComputedFields: never
         Insert: {
           balik_id: string
           polozka_id: string
@@ -4132,6 +4620,7 @@ export type Database = {
           poznamka: string | null
           zdroj: string
         }
+        ComputedFields: never
         Insert: {
           castka: number
           created_at?: string
@@ -4165,6 +4654,7 @@ export type Database = {
           poradi: number
           typ: string
         }
+        ComputedFields: never
         Insert: {
           aktivni?: boolean
           created_at?: string
@@ -4204,6 +4694,7 @@ export type Database = {
           id: string
           poznamka: string | null
         }
+        ComputedFields: never
         Insert: {
           castka: number
           created_at?: string
@@ -4238,6 +4729,7 @@ export type Database = {
           ucet: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           castka: number
           poznamka?: string | null
@@ -4265,6 +4757,7 @@ export type Database = {
           min_zustatek: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           abra_uzavreny_rok?: number | null
           dar_fondy?: string[]
@@ -4298,6 +4791,7 @@ export type Database = {
           skolni_rok: string
           ss_kod: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -4343,6 +4837,7 @@ export type Database = {
           rezie_rucne: number | null
           vypocteno_at: string
         }
+        ComputedFields: never
         Insert: {
           na_obed: number
           obedu: number
@@ -4388,6 +4883,7 @@ export type Database = {
           obligation_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           castka_presna: number
           davka_id: string
@@ -4431,6 +4927,7 @@ export type Database = {
           period: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           doplatek: number
           obedu: number
@@ -4469,6 +4966,7 @@ export type Database = {
           typ: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           castka: number
           cinnost_id: string
@@ -4518,6 +5016,7 @@ export type Database = {
           vyloucit: boolean
           zakazka: string | null
         }
+        ComputedFields: never
         Insert: {
           aktivni?: boolean
           cil_akce_id?: string | null
@@ -4580,6 +5079,7 @@ export type Database = {
           zdroj: string
           zustatek: number
         }
+        ComputedFields: never
         Insert: {
           datum: string
           poznamka?: string | null
@@ -4602,6 +5102,7 @@ export type Database = {
           kategorie_id: string | null
           polozka_id: string
         }
+        ComputedFields: never
         Insert: {
           cinnost_id: string
           kategorie_id?: string | null
@@ -4645,6 +5146,7 @@ export type Database = {
           obligation_id: string
           transaction_id: string
         }
+        ComputedFields: never
         Insert: {
           donation_amount?: number
           matched_amount: number
@@ -4696,6 +5198,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -4765,6 +5268,7 @@ export type Database = {
           updated_at: string
           variable_symbol: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           counterparty_account?: string | null
@@ -4826,6 +5330,7 @@ export type Database = {
           zneplatneno_at: string | null
           zneplatneno_duvod: string | null
         }
+        ComputedFields: never
         Insert: {
           datum_narozeni?: string | null
           id?: string
@@ -4890,6 +5395,7 @@ export type Database = {
           updated_at: string
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -4946,6 +5452,7 @@ export type Database = {
           typ_bloku: string
           vlastnik_group_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cas_do: string
           cas_od: string
@@ -5021,6 +5528,7 @@ export type Database = {
           poznamka: string | null
           typ_kod: string
         }
+        ComputedFields: never
         Insert: {
           blok_id: string
           id?: string
@@ -5092,6 +5600,7 @@ export type Database = {
           valid_from: string
           valid_to: string | null
         }
+        ComputedFields: never
         Insert: {
           cas_do: string
           cas_od: string
@@ -5144,6 +5653,7 @@ export type Database = {
           created_by: string | null
           group_id: string
         }
+        ComputedFields: never
         Insert: {
           blok_sablona_id: string
           created_at?: string
@@ -5185,6 +5695,7 @@ export type Database = {
           blok_id: string
           group_id: string
         }
+        ComputedFields: never
         Insert: {
           blok_id: string
           group_id: string
@@ -5228,6 +5739,7 @@ export type Database = {
           stav_po: Json | null
           stav_pred: Json | null
         }
+        ComputedFields: never
         Insert: {
           akce: string
           changed_at?: string
@@ -5262,6 +5774,7 @@ export type Database = {
           zapocitat_ppc: boolean
           zdroj: string
         }
+        ComputedFields: never
         Insert: {
           blok_id: string
           created_at?: string
@@ -5322,6 +5835,7 @@ export type Database = {
           pozice_na_bloku: string
           staff_id: string
         }
+        ComputedFields: never
         Insert: {
           blok_sablona_id: string
           id?: string
@@ -5373,6 +5887,7 @@ export type Database = {
           typ_so: string
           znak_cisla_orientacniho: string | null
         }
+        ComputedFields: never
         Insert: {
           cislo_domovni: string
           cislo_orientacni?: string | null
@@ -5438,6 +5953,7 @@ export type Database = {
           pou_kod: string | null
           status_kod: number
         }
+        ComputedFields: never
         Insert: {
           cleneni_rozsah_kod?: string | null
           cleneni_typ_kod?: string | null
@@ -5482,6 +5998,7 @@ export type Database = {
           nuts_lau: string | null
           plati_od: string | null
         }
+        ComputedFields: never
         Insert: {
           datum_vzniku?: string | null
           imported_at?: string
@@ -5512,6 +6029,7 @@ export type Database = {
           school_year: string
           typ: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -5550,6 +6068,7 @@ export type Database = {
           svp_valid_from: string | null
           svp_valid_to: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -5578,6 +6097,7 @@ export type Database = {
           updated_by: string | null
           visible_years: string[] | null
         }
+        ComputedFields: never
         Insert: {
           active_year?: string | null
           id?: number
@@ -5609,6 +6129,7 @@ export type Database = {
           transfer_hours_neoml: number
           transfer_hours_oml: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -5672,6 +6193,7 @@ export type Database = {
           skartacni_znak: Database["public"]["Enums"]["skartacni_znak_enum"]
           spis_id: string | null
         }
+        ComputedFields: never
         Insert: {
           datum_zniceni?: string | null
           dokument_id?: string | null
@@ -5737,6 +6259,7 @@ export type Database = {
           stav: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archiv_ref?: string | null
           created_at?: string
@@ -5785,6 +6308,7 @@ export type Database = {
           zahajeni: string | null
           zanikla_k: string | null
         }
+        ComputedFields: never
         Insert: {
           cast_obce?: string | null
           druh: string
@@ -5832,6 +6356,7 @@ export type Database = {
           ruian_kod: number
           snapshot: string
         }
+        ComputedFields: never
         Insert: {
           izo: string
           kod_obce: string
@@ -5855,6 +6380,7 @@ export type Database = {
           sparovano: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bodu: number
           kod_obce: string
@@ -5894,6 +6420,7 @@ export type Database = {
           stav: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           datum_isteni?: string | null
@@ -5954,6 +6481,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           birth_number?: string | null
           created_at?: string
@@ -6005,6 +6533,7 @@ export type Database = {
           staff_id: string
           typ: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -6053,6 +6582,7 @@ export type Database = {
           status: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decided_at?: string
@@ -6099,6 +6629,7 @@ export type Database = {
           staff_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           discord_user_id: string
@@ -6142,6 +6673,7 @@ export type Database = {
           valid_from: string
           valid_to: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -6186,6 +6718,7 @@ export type Database = {
           valid_from: string
           valid_to: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -6228,6 +6761,7 @@ export type Database = {
           uvazek: number | null
           zena: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -6289,6 +6823,7 @@ export type Database = {
           student_id: string
           version_number: number
         }
+        ComputedFields: never
         Insert: {
           contract_type: Database["public"]["Enums"]["contract_type"]
           created_at?: string
@@ -6343,6 +6878,7 @@ export type Database = {
           valid_to: string | null
           zpusob: Database["public"]["Enums"]["zpusob_plneni_psd"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -6395,6 +6931,7 @@ export type Database = {
           role: Database["public"]["Enums"]["guardian_role"]
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dostava_komunikaci?: boolean
@@ -6453,6 +6990,7 @@ export type Database = {
           zaznamenal: string
           zdroj_zmeny: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           datum_zmeny: string
@@ -6512,6 +7050,7 @@ export type Database = {
           zdr_pohybova_omezeni: string | null
           zdr_seed_ze_zapisu: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           jine_sdeleni?: string | null
@@ -6588,6 +7127,7 @@ export type Database = {
           school_name: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -6666,6 +7206,7 @@ export type Database = {
           withdrawal_reason: string | null
           zdroj_financovani: string | null
         }
+        ComputedFields: never
         Insert: {
           birth_date: string
           birth_number?: string | null
@@ -6771,6 +7312,7 @@ export type Database = {
           old_data: Json | null
           operation: string
         }
+        ComputedFields: never
         Insert: {
           audit_id?: string
           changed_at?: string
@@ -6802,6 +7344,7 @@ export type Database = {
           zaznam_id: string
           zdroj: string
         }
+        ComputedFields: never
         Insert: {
           ai_jistota?: number | null
           ai_model?: string | null
@@ -6854,6 +7397,7 @@ export type Database = {
           svp_version: string
           vystup_text: string
         }
+        ComputedFields: never
         Insert: {
           aktivni?: boolean
           created_at?: string
@@ -6889,6 +7433,7 @@ export type Database = {
           resolved_by: string | null
           severity: Database["public"]["Enums"]["alert_severity"]
         }
+        ComputedFields: never
         Insert: {
           alert_type: string
           created_at?: string
@@ -6934,6 +7479,7 @@ export type Database = {
           pole: string
           zaznam_id: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by?: string | null
@@ -6983,6 +7529,7 @@ export type Database = {
           unlocked_at: string | null
           unlocked_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id?: string | null
@@ -7044,6 +7591,7 @@ export type Database = {
           typ_zaznamu: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cas_do?: string | null
           cas_od?: string | null
@@ -7094,6 +7642,7 @@ export type Database = {
           nazev: string
           poradi: number
         }
+        ComputedFields: never
         Insert: {
           aktivni?: boolean
           created_at?: string
@@ -7129,6 +7678,7 @@ export type Database = {
           school_year: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -7169,6 +7719,7 @@ export type Database = {
           slot_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -7230,6 +7781,7 @@ export type Database = {
           reserved_count: number
           starts_at: string | null
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           created_at?: string
@@ -7287,6 +7839,7 @@ export type Database = {
           smrtelny: boolean | null
           uraz_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -7396,6 +7949,7 @@ export type Database = {
           zz_vyrozumen_datum_cas: string | null
           zz_vyrozumen_zpusob: string | null
         }
+        ComputedFields: never
         Insert: {
           cast_tela?: string | null
           created_at?: string
@@ -7547,6 +8101,7 @@ export type Database = {
           unit: string | null
           value: number | null
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           id?: string
@@ -7587,6 +8142,7 @@ export type Database = {
           updated_at: string
           warn_ratio: number
         }
+        ComputedFields: never
         Insert: {
           crit_ratio?: number
           enabled?: boolean
@@ -7631,6 +8187,7 @@ export type Database = {
           ulozeni_nilsson: string | null
           uroven: number
         }
+        ComputedFields: never
         Insert: {
           aktivni?: boolean
           created_at?: string
@@ -7682,6 +8239,7 @@ export type Database = {
           updated_at: string
           vlastni: boolean
         }
+        ComputedFields: never
         Insert: {
           aktivni?: boolean
           id?: string
@@ -7712,6 +8270,7 @@ export type Database = {
           skolni_rok: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           izo_id: string
@@ -7744,6 +8303,7 @@ export type Database = {
           skolni_rok: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           izo_id: string
@@ -7774,6 +8334,7 @@ export type Database = {
           uzamceno_at: string
           uzamceno_by: string | null
         }
+        ComputedFields: never
         Insert: {
           period: string
           uzamceno_at?: string
@@ -7800,6 +8361,7 @@ export type Database = {
           ku_ucty: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           ku_ucty?: string[]
@@ -7820,6 +8382,7 @@ export type Database = {
           rok: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           normativ_rocni: number
@@ -7860,6 +8423,7 @@ export type Database = {
           vp_druhy: string[]
           zdroj: string
         }
+        ComputedFields: never
         Insert: {
           aktivni?: boolean
           do_kapacity?: boolean
@@ -7914,6 +8478,7 @@ export type Database = {
           poznamka: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           castka: number
           created_at?: string
@@ -7976,6 +8541,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string | null
           id?: string
@@ -8020,6 +8586,7 @@ export type Database = {
           polozka_id: string | null
           zpusob: Database["public"]["Enums"]["zpusob_plneni_psd"]
         }
+        ComputedFields: never
         Insert: {
           polozka_id?: string | null
           zpusob: Database["public"]["Enums"]["zpusob_plneni_psd"]
@@ -8064,6 +8631,7 @@ export type Database = {
           uvp: string
           zdroj: string
         }
+        ComputedFields: never
         Insert: {
           care_id?: string | null
           cislo_jednaci?: string | null
@@ -8157,6 +8725,7 @@ export type Database = {
           updated_at: string
           zdroj_financovani: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           datum_ukonceni?: string | null
@@ -8208,7 +8777,7 @@ export type Database = {
           closed_at: string | null
           created_at: string
           created_by: string
-          dokumenty: Json
+          dokumenty: NonNullable<Json>
           drive_url_private: string | null
           drive_url_public: string | null
           id: string
@@ -8224,11 +8793,12 @@ export type Database = {
           typ_pece: Database["public"]["Enums"]["typ_vp_pece"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string | null
           created_at?: string
           created_by: string
-          dokumenty?: Json
+          dokumenty?: NonNullable<Json>
           drive_url_private?: string | null
           drive_url_public?: string | null
           id?: string
@@ -8248,7 +8818,7 @@ export type Database = {
           closed_at?: string | null
           created_at?: string
           created_by?: string
-          dokumenty?: Json
+          dokumenty?: NonNullable<Json>
           drive_url_private?: string | null
           drive_url_public?: string | null
           id?: string
@@ -8294,6 +8864,7 @@ export type Database = {
           rok: number
           std_36: number
         }
+        ComputedFields: never
         Insert: {
           captured_at?: string
           druzina_pocet?: number
@@ -8327,6 +8898,7 @@ export type Database = {
           locked_by: string | null
           obdobi: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           locked_at?: string
@@ -8353,16 +8925,17 @@ export type Database = {
         Row: {
           hodnoty: Json | null
           kontroly: Json | null
-          prepisy: Json
+          prepisy: NonNullable<Json>
           rok: number
           updated_at: string
           zmrazeno_at: string | null
           zmrazeno_by: string | null
         }
+        ComputedFields: never
         Insert: {
           hodnoty?: Json | null
           kontroly?: Json | null
-          prepisy?: Json
+          prepisy?: NonNullable<Json>
           rok: number
           updated_at?: string
           zmrazeno_at?: string | null
@@ -8371,7 +8944,7 @@ export type Database = {
         Update: {
           hodnoty?: Json | null
           kontroly?: Json | null
-          prepisy?: Json
+          prepisy?: NonNullable<Json>
           rok?: number
           updated_at?: string
           zmrazeno_at?: string | null
@@ -8425,6 +8998,7 @@ export type Database = {
           zpusob_doruceni: Database["public"]["Enums"]["zpusob_doruceni"] | null
           zpusob_vyrizeni: Database["public"]["Enums"]["zpusob_vyrizeni"] | null
         }
+        ComputedFields: never
         Insert: {
           cislo_jednaci?: string | null
           created_at?: string | null
@@ -8550,6 +9124,7 @@ export type Database = {
           student_id: string | null
           voted_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "micro_poll_votes_message_id_fkey"
@@ -8596,6 +9171,7 @@ export type Database = {
           staff_id: string | null
           typ_bloku: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "rozvrh_obsazeni_staff_id_fkey"
@@ -8613,6 +9189,7 @@ export type Database = {
           obdobi: string | null
           staff_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "rozvrh_obsazeni_staff_id_fkey"
@@ -8630,6 +9207,7 @@ export type Database = {
           obdobi: string | null
           staff_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "rozvrh_obsazeni_staff_id_fkey"
@@ -8647,7 +9225,7 @@ export type Database = {
         Returns: undefined
       }
       bulletin_active_staff: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           first_name: string
@@ -8682,15 +9260,15 @@ export type Database = {
       }
       can_read_student: { Args: { p_student_id: string }; Returns: boolean }
       can_read_student_ext: { Args: { p_student_id: string }; Returns: boolean }
-      can_write_tridnice: { Args: never; Returns: boolean }
+      can_write_tridnice: { Args: Record<PropertyKey, never>; Returns: boolean }
       cancel_tripartita_reservation: {
         Args: { p_reservation_id: string }
         Returns: string
       }
-      current_guardian_id: { Args: never; Returns: string }
-      current_staff_id: { Args: never; Returns: string }
+      current_guardian_id: { Args: Record<PropertyKey, never>; Returns: string }
+      current_staff_id: { Args: Record<PropertyKey, never>; Returns: string }
       current_staff_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["staff_role"]
       }
       druzina_cutoff_ts: { Args: { p_date: string }; Returns: string }
@@ -8778,7 +9356,7 @@ export type Database = {
         Returns: undefined
       }
       druzina_vyzvedavajici_portal: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           enrollment_id: string
           id: string
@@ -8793,6 +9371,65 @@ export type Database = {
           p_id?: string
           p_jmeno: string
           p_telefon: string
+        }
+        Returns: string
+      }
+      duvera_anonymizuj: { Args: { p_dnes: string }; Returns: number }
+      duvera_ma_pristup: { Args: { p_podnet: string }; Returns: boolean }
+      duvera_pokus_inc: {
+        Args: { p_druh: string; p_klic: string; p_okno: string }
+        Returns: number
+      }
+      duvera_prehled: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ceka_na_skolu: boolean
+          ceka_od: string
+          eskalovano: boolean
+          id: string
+          odpovezeno: boolean
+          pocet_ctenaru: number
+          prijato_datum: string
+          pripominka_stupen: number
+          resitel: string
+          stav: string
+          tema: string
+          typ_pisatele: string
+          uzavreno_datum: string
+          zdroj: string
+        }[]
+      }
+      duvera_statistika: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          anonymizovano: boolean
+          hodin_do_reakce: number
+          mesic: string
+          odpovezeno: boolean
+          tema: string
+          typ_pisatele: string
+          zdroj: string
+        }[]
+      }
+      duvera_zaloz_papir: {
+        Args: {
+          p_body_enc: string
+          p_ctenari: Json
+          p_prijato_datum: string
+          p_staff_id: string
+          p_tema: string
+          p_trida_text: string
+          p_typ_pisatele: string
+        }
+        Returns: string
+      }
+      duvera_zaloz_podnet: {
+        Args: {
+          p_body_enc: string
+          p_code_hmac: string
+          p_ctenari: Json
+          p_trida_text: string
+          p_typ_pisatele: string
         }
         Returns: string
       }
@@ -8854,7 +9491,10 @@ export type Database = {
       }
       enrollment_msmt_predvyplneni: {
         Args: {
-          p_app: Database["public"]["Tables"]["enrollment_applications"]["Row"]
+          p_app: Omit<
+            Database["public"]["Tables"]["enrollment_applications"]["Row"],
+            Database["public"]["Tables"]["enrollment_applications"]["ComputedFields"]
+          >
         }
         Returns: {
           izop: string
@@ -8902,7 +9542,7 @@ export type Database = {
         }[]
       }
       generate_vp_alerts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           inserted_count: number
         }[]
@@ -9015,7 +9655,7 @@ export type Database = {
         }[]
       }
       get_guardian_unpaid_receivables: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount_czk: number
           description: string
@@ -9057,14 +9697,14 @@ export type Database = {
         }[]
       }
       get_my_children_groups: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           group_id: string
           student_id: string
         }[]
       }
       get_my_staff_consents: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active_version: number
           body: string
@@ -9081,7 +9721,7 @@ export type Database = {
         }[]
       }
       get_or_link_guardian_self: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           first_name: string
           id: string
@@ -9111,7 +9751,7 @@ export type Database = {
         }[]
       }
       get_staff_consent_overview: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           employment_end: string
@@ -9124,7 +9764,10 @@ export type Database = {
           title: string
         }[]
       }
-      get_staff_group_ids: { Args: never; Returns: string[] }
+      get_staff_group_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       get_student_consent_state: {
         Args: { p_student_id: string }
         Returns: {
@@ -9213,11 +9856,11 @@ export type Database = {
         }[]
       }
       immutable_unaccent: { Args: { "": string }; Returns: string }
-      is_director: { Args: never; Returns: boolean }
-      is_director_or_vp: { Args: never; Returns: boolean }
-      is_guardian: { Args: never; Returns: boolean }
+      is_director: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_director_or_vp: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_guardian: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_school_holiday: { Args: { check_date?: string }; Returns: boolean }
-      is_vp: { Args: never; Returns: boolean }
+      is_vp: { Args: Record<PropertyKey, never>; Returns: boolean }
       lock_semester: {
         Args: { p_group_id: string; p_school_year: string; p_semester: number }
         Returns: number
@@ -9252,7 +9895,10 @@ export type Database = {
         Args: { p_active: boolean; p_group_id: string; p_isodow: number }
         Returns: undefined
       }
-      lunch_blocks_min_date: { Args: never; Returns: string }
+      lunch_blocks_min_date: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       lunch_cutoff_ts: { Args: { p_date: string }; Returns: string }
       lunch_day_editable: {
         Args: { p_date: string }
@@ -9354,10 +10000,13 @@ export type Database = {
         Returns: boolean
       }
       mapa_pokroku_aktualni_obdobi: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Record<string, unknown>
       }
-      mapa_pokroku_je_pruvodce: { Args: never; Returns: boolean }
+      mapa_pokroku_je_pruvodce: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       mapa_pokroku_muze_cist: {
         Args: { p_student_id: string }
         Returns: boolean
@@ -9516,7 +10165,7 @@ export type Database = {
         Args: { p_kod_zaka: string }
         Returns: string
       }
-      msmt_novy_kod_zaka: { Args: never; Returns: string }
+      msmt_novy_kod_zaka: { Args: Record<PropertyKey, never>; Returns: string }
       nastavit_blok_priznak: {
         Args: {
           p_blok_id: string
@@ -9656,7 +10305,7 @@ export type Database = {
         Args: { p_group_id: string; p_student_id: string }
         Returns: boolean
       }
-      usage_db_size: { Args: never; Returns: number }
+      usage_db_size: { Args: Record<PropertyKey, never>; Returns: number }
       vf_lunch_month_counts: {
         Args: { p_from: string; p_to: string }
         Returns: {
@@ -9815,6 +10464,7 @@ export type Database = {
           scope: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -9848,6 +10498,7 @@ export type Database = {
           title: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -9897,6 +10548,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cover_photo_id?: string | null
           created_at?: string
@@ -9940,6 +10592,7 @@ export type Database = {
           photo_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           photo_id: string
           student_id: string
@@ -9971,6 +10624,7 @@ export type Database = {
           sort_order: number
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -10020,6 +10674,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_staff_id?: string | null
           body_md?: string
@@ -10071,8 +10726,8 @@ export type Database = {
     }
     Functions: {
       access_token_valid: { Args: { p_id: string }; Returns: boolean }
-      is_admin: { Args: never; Returns: boolean }
-      is_staff: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       photo_is_publishable: { Args: { p_photo: string }; Returns: boolean }
       student_has_web_photo_consent: {
         Args: { p_student_id: string }

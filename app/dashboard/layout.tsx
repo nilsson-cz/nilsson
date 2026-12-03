@@ -20,7 +20,9 @@ import { jeAktivniZamestnanec } from '@/lib/role'
 import { InstallAppBanner } from '@/components/InstallAppBanner'
 
 export type StaffRole = Database['public']['Enums']['staff_role']
-export type AllRoles = StaffRole | 'vychovatel'
+// metodik_prevence = vedlejší role (staff_roles, migrace 186b);
+// duvera_ctenar = odvozená: čtenář aspoň jednoho podnětu schránky důvěry (RLS).
+export type AllRoles = StaffRole | 'vychovatel' | 'metodik_prevence' | 'duvera_ctenar'
 
 export type CurrentStaff = {
   id: string
@@ -61,6 +63,11 @@ export default async function DashboardLayout({
 
   // Zaměstnanec i zákonný zástupce → přepínač Škola ⇄ Rodič (jednotné přihlášení).
   // RPC zároveň napáruje rodičovský záznam podle e-mailu, pokud ještě není.
+  // Schránka důvěry: položka menu jen pro čtenáře podnětů (RLS → vyloučený nic nenapočítá).
+  const { count: duveraPodnetu } = await supabase
+    .from('duvera_podnet')
+    .select('id', { count: 'exact', head: true })
+
   const { data: guardianSelf } = await supabase.rpc('get_or_link_guardian_self')
   const jeRodic = (guardianSelf?.length ?? 0) > 0
 
@@ -71,7 +78,10 @@ export default async function DashboardLayout({
     last_name: s.last_name,
     role: s.role as StaffRole,
     email: s.email,
-    extraRoles: (extraRolesRaw ?? []).map((r: any) => r.role),
+    extraRoles: [
+      ...(extraRolesRaw ?? []).map((r: any) => r.role),
+      ...((duveraPodnetu ?? 0) > 0 ? ['duvera_ctenar'] : []),
+    ],
   }
 
   return (

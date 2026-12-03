@@ -96,7 +96,7 @@ export async function createVpCare(
         ivp_evaluated_at:  input.ivp_evaluated_at  ?? null,
         drive_url_public:  input.drive_url_public  ?? null,
         drive_url_private: input.drive_url_private ?? null,
-        dokumenty:         (input.dokumenty ?? {}) as unknown as Json,
+        dokumenty:         (input.dokumenty ?? {}) as unknown as NonNullable<Json>,
         poznamka:          input.poznamka          ?? null,
         created_by:        staffId,
       })

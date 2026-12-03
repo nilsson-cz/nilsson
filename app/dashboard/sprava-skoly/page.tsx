@@ -51,6 +51,7 @@ const TILE_SECTIONS: { title: string; hrefs: string[] }[] = [
       '/dashboard/kontakty-rodicu',
       '/dashboard/souhlasy',
       '/dashboard/dotaznik-prehled',
+      '/dashboard/duvera/prehled',
       '/dashboard/zivot',
       '/dashboard/druzina',
     ],

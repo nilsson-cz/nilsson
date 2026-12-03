@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // Font pro katalogový list musí být přibalen do serverless funkce (Vercel).
   outputFileTracingIncludes: {
     '/dashboard/zaci/[id]/katalogovy-list': ['./lib/katalogovy-list/fonts/**'],
+    '/dashboard/duvera/plakat': ['./lib/katalogovy-list/fonts/**'],
+    '/dashboard/duvera/zavazek/pdf': ['./lib/katalogovy-list/fonts/**'],
+    '/dashboard/duvera/zprava/pdf': ['./lib/katalogovy-list/fonts/**'],
   },
   experimental: {
   },
@@ -23,7 +26,8 @@ const nextConfig: NextConfig = {
       },
       // Stránky a API mikrozpráv s osobním tokenem v URL (TRD §7): token nesmí
       // uniknout přes Referer (např. na Instagram), nic se neindexuje ani necachuje.
-      ...['/z/:path*', '/api/z/:path*', '/tym/:path*'].map((source) => ({
+      // Schránka důvěry (TRD §5.1): nic necachovat, neposílat Referer, neindexovat.
+      ...['/duvera', '/duvera/:path*', '/z/:path*', '/api/z/:path*', '/tym/:path*'].map((source) => ({
         source,
         headers: [
           { key: 'Referrer-Policy', value: 'no-referrer' },

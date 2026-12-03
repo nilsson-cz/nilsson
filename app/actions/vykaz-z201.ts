@@ -74,7 +74,7 @@ export async function ulozPrepisZ201(rok: number, klic: string, hodnotaRaw: stri
     }
 
     const { error } = await supabase.from('vykaz_z201').upsert(
-      { rok, prepisy: novePrepisy as unknown as Json, updated_at: new Date().toISOString() },
+      { rok, prepisy: novePrepisy as unknown as NonNullable<Json>, updated_at: new Date().toISOString() },
       { onConflict: 'rok' },
     )
     if (error) return { success: false, error: error.message }
@@ -101,7 +101,7 @@ export async function zmrazitZ201(rok: number): Promise<Vysledek> {
     const { error } = await supabase.from('vykaz_z201').upsert(
       {
         rok,
-        prepisy: prepisy as unknown as Json,
+        prepisy: prepisy as unknown as NonNullable<Json>,
         hodnoty: hodnoty as unknown as Json,
         kontroly: kontroly as unknown as Json,
         zmrazeno_at: new Date().toISOString(),

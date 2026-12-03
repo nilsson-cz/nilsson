@@ -69,6 +69,8 @@ const ROLE_LABELS: Record<AllRoles, string> = {
   assistant:   'Asistent pedagoga',
   readonly:    'Jen pro čtení',
   vychovatel:  'Vychovatel',
+  metodik_prevence: 'Metodik prevence',
+  duvera_ctenar:    'Čtenář schránky důvěry',
 }
 
 // ── Komponenta ────────────────────────────────────────────────────────────

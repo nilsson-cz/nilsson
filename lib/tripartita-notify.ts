@@ -8,7 +8,7 @@ import 'server-only'
 // Admin klient: běží mimo request (after) a čte staff_discord/staff_groups.
 
 import { createSupabaseAdmin } from '@/lib/supabase-server'
-import { discordFetch } from '@/lib/discord-bot'
+import { sendDm } from '@/lib/discord-dm'
 import { publicBaseUrl } from '@/lib/mikrozpravy/env'
 
 export interface CancelledReservation {
@@ -51,17 +51,6 @@ async function guideDiscordIds(
   const active = new Set((staff ?? []).filter((s) => !s.employment_end || s.employment_end >= today).map((s) => s.id))
   const ids = [...new Set((links ?? []).filter((l) => active.has(l.staff_id)).map((l) => l.discord_user_id))]
   return { ids, groupName }
-}
-
-async function sendDm(discordUserId: string, content: string): Promise<void> {
-  const channel = (await discordFetch('/users/@me/channels', {
-    method: 'POST',
-    body: { recipient_id: discordUserId },
-  })) as { id: string }
-  await discordFetch(`/channels/${channel.id}/messages`, {
-    method: 'POST',
-    body: { content, allowed_mentions: { parse: [] }, flags: 4 /* SUPPRESS_EMBEDS */ },
-  })
 }
 
 export async function notifyGuidesReservationCancelled(r: CancelledReservation): Promise<void> {
