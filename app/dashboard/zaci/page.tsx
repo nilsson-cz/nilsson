@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { getActiveSchoolYear, getVisibleSchoolYears } from '@/lib/school-year'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import StudentSearchWidget from '@/components/dashboard/StudentSearchWidget'
 
 type Student = {
   id: string
@@ -192,6 +193,11 @@ export default async function ZaciPage({
             </a>
           )}
         </div>
+      </div>
+
+      {/* Rychlé hledání žáka (stejný widget jako na dashboardu) */}
+      <div className="mb-6">
+        <StudentSearchWidget />
       </div>
 
       {/* Chyba */}

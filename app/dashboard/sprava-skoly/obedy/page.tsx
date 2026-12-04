@@ -103,6 +103,22 @@ export default async function LunchAdminPage() {
         </Link>
       </section>
 
+      {/* Režie obědů — žije v Manažerském účetnictví, tady jen proklik */}
+      <section className="rounded-xl border border-gray-200 dark:border-stone-700 px-4 py-3.5 flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-gray-900 dark:text-stone-100">Režie obědů</h2>
+          <p className="text-xs text-gray-500 dark:text-stone-400">
+            Náklady na oběd na dítě (Manažerské účetnictví).
+          </p>
+        </div>
+        <Link
+          href="/dashboard/manazerske-ucetnictvi/obedy-rezie"
+          className="shrink-0 rounded-lg bg-gray-900 dark:bg-stone-100 px-3 py-1.5 text-sm font-medium text-white dark:text-stone-900"
+        >
+          Otevřít →
+        </Link>
+      </section>
+
       {/* Poslední odeslání */}
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-gray-900 dark:text-stone-100">Poslední reporty</h2>
