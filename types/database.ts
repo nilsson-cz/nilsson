@@ -1254,7 +1254,7 @@ export type Database = {
             foreignKeyName: "druzina_dochazka_vyzvedavajici_id_fkey"
             columns: ["vyzvedavajici_id"]
             isOneToOne: false
-            referencedRelation: "druzina_vyzvedavajici"
+            referencedRelation: "poverena_osoba"
             referencedColumns: ["id"]
           },
         ]
@@ -5137,6 +5137,300 @@ export type Database = {
           },
         ]
       }
+      odchod_discord_zprava: {
+        Row: {
+          channel_id: string
+          created_at: string
+          druh: string
+          id: string
+          message_id: string
+          smazano_at: string | null
+          vyjimka_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel_id: string
+          created_at?: string
+          druh: string
+          id?: string
+          message_id: string
+          smazano_at?: string | null
+          vyjimka_id?: string | null
+        }
+        Update: {
+          channel_id?: string
+          created_at?: string
+          druh?: string
+          id?: string
+          message_id?: string
+          smazano_at?: string | null
+          vyjimka_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "odchod_discord_zprava_vyjimka_id_fkey"
+            columns: ["vyjimka_id"]
+            isOneToOne: false
+            referencedRelation: "odchod_vyjimka"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      odchod_nastaveni: {
+        Row: {
+          druzina_do: string
+          druzina_od: string
+          eskalace_min: number
+          id: number
+          obed_do: string
+          obed_od: string
+          obed_staff_ids: string[]
+          souhrn_cas: string
+          souhrn_odeslan_den: string | null
+          uklid_den: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          druzina_do?: string
+          druzina_od?: string
+          eskalace_min?: number
+          id?: number
+          obed_do?: string
+          obed_od?: string
+          obed_staff_ids?: string[]
+          souhrn_cas?: string
+          souhrn_odeslan_den?: string | null
+          uklid_den?: string | null
+          updated_at?: string
+        }
+        Update: {
+          druzina_do?: string
+          druzina_od?: string
+          eskalace_min?: number
+          id?: number
+          obed_do?: string
+          obed_od?: string
+          obed_staff_ids?: string[]
+          souhrn_cas?: string
+          souhrn_odeslan_den?: string | null
+          uklid_den?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      odchod_povereni: {
+        Row: {
+          created_at: string
+          id: string
+          nahrazeno_at: string | null
+          platne_od: string
+          potvrdil_guardian_id: string | null
+          student_id: string
+          zadal_staff_id: string | null
+          zdroj: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          nahrazeno_at?: string | null
+          platne_od: string
+          potvrdil_guardian_id?: string | null
+          student_id: string
+          zadal_staff_id?: string | null
+          zdroj: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nahrazeno_at?: string | null
+          platne_od?: string
+          potvrdil_guardian_id?: string | null
+          student_id?: string
+          zadal_staff_id?: string | null
+          zdroj?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "odchod_povereni_potvrdil_guardian_id_fkey"
+            columns: ["potvrdil_guardian_id"]
+            isOneToOne: false
+            referencedRelation: "guardians"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "odchod_povereni_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "odchod_povereni_zadal_staff_id_fkey"
+            columns: ["zadal_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      odchod_pravidlo: {
+        Row: {
+          cas: string
+          den_v_tydnu: number
+          osoba_id: string | null
+          povereni_id: string
+          zpusob: string
+        }
+        ComputedFields: never
+        Insert: {
+          cas: string
+          den_v_tydnu: number
+          osoba_id?: string | null
+          povereni_id: string
+          zpusob: string
+        }
+        Update: {
+          cas?: string
+          den_v_tydnu?: number
+          osoba_id?: string | null
+          povereni_id?: string
+          zpusob?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "odchod_pravidlo_osoba_id_fkey"
+            columns: ["osoba_id"]
+            isOneToOne: false
+            referencedRelation: "poverena_osoba"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "odchod_pravidlo_povereni_id_fkey"
+            columns: ["povereni_id"]
+            isOneToOne: false
+            referencedRelation: "odchod_povereni"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      odchod_vyjimka: {
+        Row: {
+          cas: string
+          created_at: string
+          datum: string
+          druzina_puvodni: Json | null
+          eskalovano_at: string | null
+          id: string
+          jina_jmeno: string | null
+          jina_telefon: string | null
+          jina_vztah: string | null
+          nahrazeno_id: string | null
+          osoba_id: string | null
+          poznamka: string | null
+          prevzal_staff_id: string | null
+          prevzato_at: string | null
+          prevzato_kanal: string | null
+          student_id: string
+          zadal_guardian_id: string | null
+          zadal_staff_id: string | null
+          zdroj: string
+          zpusob: string
+          zruseno_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cas: string
+          created_at?: string
+          datum: string
+          druzina_puvodni?: Json | null
+          eskalovano_at?: string | null
+          id?: string
+          jina_jmeno?: string | null
+          jina_telefon?: string | null
+          jina_vztah?: string | null
+          nahrazeno_id?: string | null
+          osoba_id?: string | null
+          poznamka?: string | null
+          prevzal_staff_id?: string | null
+          prevzato_at?: string | null
+          prevzato_kanal?: string | null
+          student_id: string
+          zadal_guardian_id?: string | null
+          zadal_staff_id?: string | null
+          zdroj: string
+          zpusob: string
+          zruseno_at?: string | null
+        }
+        Update: {
+          cas?: string
+          created_at?: string
+          datum?: string
+          druzina_puvodni?: Json | null
+          eskalovano_at?: string | null
+          id?: string
+          jina_jmeno?: string | null
+          jina_telefon?: string | null
+          jina_vztah?: string | null
+          nahrazeno_id?: string | null
+          osoba_id?: string | null
+          poznamka?: string | null
+          prevzal_staff_id?: string | null
+          prevzato_at?: string | null
+          prevzato_kanal?: string | null
+          student_id?: string
+          zadal_guardian_id?: string | null
+          zadal_staff_id?: string | null
+          zdroj?: string
+          zpusob?: string
+          zruseno_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "odchod_vyjimka_nahrazeno_id_fkey"
+            columns: ["nahrazeno_id"]
+            isOneToOne: false
+            referencedRelation: "odchod_vyjimka"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "odchod_vyjimka_osoba_id_fkey"
+            columns: ["osoba_id"]
+            isOneToOne: false
+            referencedRelation: "poverena_osoba"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "odchod_vyjimka_prevzal_staff_id_fkey"
+            columns: ["prevzal_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "odchod_vyjimka_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "odchod_vyjimka_zadal_guardian_id_fkey"
+            columns: ["zadal_guardian_id"]
+            isOneToOne: false
+            referencedRelation: "guardians"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "odchod_vyjimka_zadal_staff_id_fkey"
+            columns: ["zadal_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_matches: {
         Row: {
           donation_amount: number
@@ -5376,6 +5670,497 @@ export type Database = {
             columns: ["vydal_guardian_id"]
             isOneToOne: false
             referencedRelation: "guardians"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      poverena_osoba: {
+        Row: {
+          created_at: string
+          id: string
+          jmeno: string
+          telefon: string
+          vztah: string | null
+          zalozil_guardian_id: string | null
+          zalozil_staff_id: string | null
+          zruseno_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          jmeno: string
+          telefon: string
+          vztah?: string | null
+          zalozil_guardian_id?: string | null
+          zalozil_staff_id?: string | null
+          zruseno_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          jmeno?: string
+          telefon?: string
+          vztah?: string | null
+          zalozil_guardian_id?: string | null
+          zalozil_staff_id?: string | null
+          zruseno_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poverena_osoba_zalozil_guardian_id_fkey"
+            columns: ["zalozil_guardian_id"]
+            isOneToOne: false
+            referencedRelation: "guardians"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "poverena_osoba_zalozil_staff_id_fkey"
+            columns: ["zalozil_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      poverena_osoba_zak: {
+        Row: {
+          created_at: string
+          osoba_id: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          osoba_id: string
+          student_id: string
+        }
+        Update: {
+          created_at?: string
+          osoba_id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poverena_osoba_zak_osoba_id_fkey"
+            columns: ["osoba_id"]
+            isOneToOne: false
+            referencedRelation: "poverena_osoba"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "poverena_osoba_zak_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pravidla_dokument: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          datum_revize: string | null
+          id: string
+          interval_preskoleni_mesice: number | null
+          kategorie_id: string
+          nazev: string
+          popis: string | null
+          updated_at: string
+          zruseno_k: string | null
+          zruseno_poznamka: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          datum_revize?: string | null
+          id?: string
+          interval_preskoleni_mesice?: number | null
+          kategorie_id: string
+          nazev: string
+          popis?: string | null
+          updated_at?: string
+          zruseno_k?: string | null
+          zruseno_poznamka?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          datum_revize?: string | null
+          id?: string
+          interval_preskoleni_mesice?: number | null
+          kategorie_id?: string
+          nazev?: string
+          popis?: string | null
+          updated_at?: string
+          zruseno_k?: string | null
+          zruseno_poznamka?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pravidla_dokument_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_dokument_kategorie_id_fkey"
+            columns: ["kategorie_id"]
+            isOneToOne: false
+            referencedRelation: "pravidla_kategorie"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pravidla_kategorie: {
+        Row: {
+          created_at: string
+          id: string
+          nazev: string
+          poradi: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          nazev: string
+          poradi?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nazev?: string
+          poradi?: number
+        }
+        Relationships: []
+      }
+      pravidla_kviz_ai_log: {
+        Row: {
+          at: string
+          id: string
+          staff_id: string | null
+          verze_id: string | null
+          vysledek: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          id?: string
+          staff_id?: string | null
+          verze_id?: string | null
+          vysledek: string
+        }
+        Update: {
+          at?: string
+          id?: string
+          staff_id?: string | null
+          verze_id?: string | null
+          vysledek?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pravidla_kviz_ai_log_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_kviz_ai_log_verze_id_fkey"
+            columns: ["verze_id"]
+            isOneToOne: false
+            referencedRelation: "pravidla_verze"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pravidla_notifikace_log: {
+        Row: {
+          dokument_id: string | null
+          id: string
+          kanal: string
+          klic: string
+          odeslano_at: string
+          staff_id: string
+          typ: string
+          verze_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          dokument_id?: string | null
+          id?: string
+          kanal?: string
+          klic: string
+          odeslano_at?: string
+          staff_id: string
+          typ: string
+          verze_id?: string | null
+        }
+        Update: {
+          dokument_id?: string | null
+          id?: string
+          kanal?: string
+          klic?: string
+          odeslano_at?: string
+          staff_id?: string
+          typ?: string
+          verze_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pravidla_notifikace_log_dokument_id_fkey"
+            columns: ["dokument_id"]
+            isOneToOne: false
+            referencedRelation: "pravidla_dokument"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_notifikace_log_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_notifikace_log_verze_id_fkey"
+            columns: ["verze_id"]
+            isOneToOne: false
+            referencedRelation: "pravidla_verze"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pravidla_otazka: {
+        Row: {
+          id: string
+          moznosti: string[]
+          poradi: number
+          spravna: number
+          text: string
+          updated_at: string
+          upravil_staff_id: string | null
+          verze_id: string
+          vysvetleni: string | null
+          zdroj: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          moznosti: string[]
+          poradi: number
+          spravna: number
+          text: string
+          updated_at?: string
+          upravil_staff_id?: string | null
+          verze_id: string
+          vysvetleni?: string | null
+          zdroj?: string
+        }
+        Update: {
+          id?: string
+          moznosti?: string[]
+          poradi?: number
+          spravna?: number
+          text?: string
+          updated_at?: string
+          upravil_staff_id?: string | null
+          verze_id?: string
+          vysvetleni?: string | null
+          zdroj?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pravidla_otazka_upravil_staff_id_fkey"
+            columns: ["upravil_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_otazka_verze_id_fkey"
+            columns: ["verze_id"]
+            isOneToOne: false
+            referencedRelation: "pravidla_verze"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pravidla_potvrzeni: {
+        Row: {
+          bez_scrollu: boolean
+          created_at: string
+          cyklus_od: string | null
+          funkce_rucne: string | null
+          id: string
+          ip: unknown
+          jmeno_rucne: string | null
+          kviz: Json | null
+          kviz_pokusu: number | null
+          potvrzeno_at: string
+          poznamka: string | null
+          staff_id: string | null
+          user_agent: string | null
+          verze_id: string
+          zapsal_staff_id: string | null
+          zpusob: string
+        }
+        ComputedFields: never
+        Insert: {
+          bez_scrollu?: boolean
+          created_at?: string
+          cyklus_od?: string | null
+          funkce_rucne?: string | null
+          id?: string
+          ip?: unknown
+          jmeno_rucne?: string | null
+          kviz?: Json | null
+          kviz_pokusu?: number | null
+          potvrzeno_at?: string
+          poznamka?: string | null
+          staff_id?: string | null
+          user_agent?: string | null
+          verze_id: string
+          zapsal_staff_id?: string | null
+          zpusob: string
+        }
+        Update: {
+          bez_scrollu?: boolean
+          created_at?: string
+          cyklus_od?: string | null
+          funkce_rucne?: string | null
+          id?: string
+          ip?: unknown
+          jmeno_rucne?: string | null
+          kviz?: Json | null
+          kviz_pokusu?: number | null
+          potvrzeno_at?: string
+          poznamka?: string | null
+          staff_id?: string | null
+          user_agent?: string | null
+          verze_id?: string
+          zapsal_staff_id?: string | null
+          zpusob?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pravidla_potvrzeni_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_potvrzeni_verze_id_fkey"
+            columns: ["verze_id"]
+            isOneToOne: false
+            referencedRelation: "pravidla_verze"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_potvrzeni_zapsal_staff_id_fkey"
+            columns: ["zapsal_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pravidla_verze: {
+        Row: {
+          cilove_role: string[] | null
+          cj: string | null
+          dokument_id: string
+          id: string
+          kod: string
+          lhuta_dni: number
+          major: number
+          minor: number
+          nahral_staff_id: string | null
+          nahrano_at: string
+          oznaceni: string | null
+          platnost_od: string
+          pocet_stran: number
+          popis_zmen: string
+          priorita: boolean
+          razitko_path: string | null
+          schvalil: string | null
+          sha256: string
+          storage_path: string
+          updated_at: string
+          velikost_b: number
+          vyzaduje_potvrzeni: boolean
+          zamceno_at: string | null
+          zverejnit_web: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          cilove_role?: string[] | null
+          cj?: string | null
+          dokument_id: string
+          id?: string
+          kod: string
+          lhuta_dni?: number
+          major: number
+          minor?: number
+          nahral_staff_id?: string | null
+          nahrano_at?: string
+          oznaceni?: string | null
+          platnost_od: string
+          pocet_stran: number
+          popis_zmen: string
+          priorita?: boolean
+          razitko_path?: string | null
+          schvalil?: string | null
+          sha256: string
+          storage_path: string
+          updated_at?: string
+          velikost_b: number
+          vyzaduje_potvrzeni: boolean
+          zamceno_at?: string | null
+          zverejnit_web?: boolean
+        }
+        Update: {
+          cilove_role?: string[] | null
+          cj?: string | null
+          dokument_id?: string
+          id?: string
+          kod?: string
+          lhuta_dni?: number
+          major?: number
+          minor?: number
+          nahral_staff_id?: string | null
+          nahrano_at?: string
+          oznaceni?: string | null
+          platnost_od?: string
+          pocet_stran?: number
+          popis_zmen?: string
+          priorita?: boolean
+          razitko_path?: string | null
+          schvalil?: string | null
+          sha256?: string
+          storage_path?: string
+          updated_at?: string
+          velikost_b?: number
+          vyzaduje_potvrzeni?: boolean
+          zamceno_at?: string | null
+          zverejnit_web?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pravidla_verze_dokument_id_fkey"
+            columns: ["dokument_id"]
+            isOneToOne: false
+            referencedRelation: "pravidla_dokument"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_verze_nahral_staff_id_fkey"
+            columns: ["nahral_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
             referencedColumns: ["id"]
           },
         ]
@@ -10161,6 +10946,7 @@ export type Database = {
           student_id: string
         }[]
       }
+      micro_tick_needed: { Args: Record<PropertyKey, never>; Returns: boolean }
       msmt_kod_zaka_z_kod_zaka: {
         Args: { p_kod_zaka: string }
         Returns: string
@@ -10179,6 +10965,91 @@ export type Database = {
         Args: { p_current_year: string; p_new_year: string }
         Returns: Json
       }
+      odchod_dnes: { Args: Record<PropertyKey, never>; Returns: string }
+      odchod_druzina_obnovit: {
+        Args: { p_datum: string; p_snap: Json; p_student_id: string }
+        Returns: undefined
+      }
+      odchod_druzina_odhlasit: {
+        Args: { p_datum: string; p_student_id: string }
+        Returns: Json
+      }
+      odchod_efektivni: {
+        Args: { p_datum: string; p_student_ids: string[] }
+        Returns: {
+          cas: string
+          jina_jmeno: string
+          jina_telefon: string
+          jina_vztah: string
+          osoba_id: string
+          osoba_jmeno: string
+          osoba_telefon: string
+          povereni_id: string
+          prevzal_jmeno: string
+          prevzato_at: string
+          student_id: string
+          vyjimka_id: string
+          zdroj: string
+          zpusob: string
+        }[]
+      }
+      odchod_kde: {
+        Args: { p_cas: string; p_datum: string; p_student_id: string }
+        Returns: string
+      }
+      odchod_osoba_odebrat: { Args: { p_id: string }; Returns: undefined }
+      odchod_osoba_ulozit: {
+        Args: {
+          p_id?: string
+          p_jmeno: string
+          p_student_ids: string[]
+          p_telefon: string
+          p_vztah?: string
+        }
+        Returns: string
+      }
+      odchod_osoba_z_druziny: { Args: { p_dv_id: string }; Returns: string }
+      odchod_portal: { Args: Record<PropertyKey, never>; Returns: Json }
+      odchod_povereni_ulozit: {
+        Args: { p_pravidla: Json; p_student_id: string }
+        Returns: string
+      }
+      odchod_povereni_ze_zapisu: {
+        Args: { p_enrollment_id: string; p_zdroj: string }
+        Returns: string
+      }
+      odchod_prijemci: {
+        Args: { p_casy: string[]; p_datum: string; p_student_id: string }
+        Returns: {
+          discord_user_id: string
+          jmeno: string
+          kde: string
+          staff_id: string
+        }[]
+      }
+      odchod_ted_cas: { Args: Record<PropertyKey, never>; Returns: string }
+      odchod_tel_klic: { Args: { p_tel: string }; Returns: string }
+      odchod_vyjimka_prevzit: { Args: { p_id: string }; Returns: boolean }
+      odchod_vyjimka_set: {
+        Args: {
+          p_cas: string
+          p_datum: string
+          p_jina_jmeno?: string
+          p_jina_telefon?: string
+          p_jina_vztah?: string
+          p_osoba_id?: string
+          p_poznamka?: string
+          p_student_id: string
+          p_zdroj?: string
+          p_zpusob: string
+        }
+        Returns: string
+      }
+      odchod_vyjimka_zrusit: { Args: { p_id: string }; Returns: undefined }
+      odchody_tick_needed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       potvrdit_blok: {
         Args: {
           p_absent_ids?: string[]
@@ -10187,6 +11058,31 @@ export type Database = {
           p_obsah?: string
         }
         Returns: string
+      }
+      pravidla_cyklus: {
+        Args: { p_dnes: string; p_interval: number; p_platnost: string }
+        Returns: string
+      }
+      pravidla_dnes: { Args: Record<PropertyKey, never>; Returns: string }
+      pravidla_stav: {
+        Args: { p_staff_id?: string }
+        Returns: {
+          cyklus_od: string
+          dokument_id: string
+          lhuta_do: string
+          major: number
+          minor: number
+          potvrzeni_id: string
+          potvrzeno_at: string
+          potvrzeno_verze: string
+          staff_id: string
+          stav: string
+          verze_id: string
+        }[]
+      }
+      pravidla_uloz_otazky: {
+        Args: { p_otazky: Json; p_verze_id: string }
+        Returns: number
       }
       pregenerovat_rozvrh_prepis: {
         Args: { p_date_from: string; p_date_to: string; p_group_id: string }
@@ -10292,6 +11188,7 @@ export type Database = {
           slouceno_bloku: number
         }[]
       }
+      staff_aktualni_role: { Args: { p_staff_id: string }; Returns: string[] }
       staff_can_access_student: {
         Args: { p_student_id: string }
         Returns: boolean

@@ -2,6 +2,7 @@ import { createSupabaseServerClient } from '@/lib/supabase-server'
 import Link from 'next/link'
 import { PushOnboarding } from './_components/PushOnboarding'
 import { pushPilotEnabled } from '@/lib/push/pilot'
+import { DNY, ZPUSOB_LABEL, dnesPraha, parseOdchodPortal, popisVyjimky, pravidloProDnes } from '@/lib/odchody'
 
 // app/portal/page.tsx
 // Dashboard rodičovského portálu.
@@ -29,6 +30,11 @@ export default async function PortalDashboardPage() {
     .rpc('get_guardian_bulletin_posts', { p_limit: 5 })
 
   const bulletinPosts = (bulletinRows ?? []) as BulletinPost[]
+
+  // Odchod ze školy — dnešní pravidlo každého dítěte (RPC 192).
+  const { data: odchodRaw } = await supabase.rpc('odchod_portal')
+  const odchody = parseOdchodPortal(odchodRaw)
+  const dnes = dnesPraha()
 
   // Karta upozornění (web push) — během pilotu jen vybraným ZZ (env), viz pushPilotEnabled.
   const { data: selfRows } = await supabase.rpc('get_or_link_guardian_self')
@@ -77,6 +83,51 @@ export default async function PortalDashboardPage() {
         </div>
         <span className="text-(--portal-text-subtle) group-hover:text-(--portal-accent) transition-colors">→</span>
       </Link>
+
+      {/* ── Odchod ze školy ────────────────────────────────────────── */}
+      {odchody.deti.length > 0 && (
+        <Link
+          href="/portal/odchody"
+          className="portal-card block px-4 py-3 hover:border-(--portal-accent) transition-colors group"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-(--portal-text)">Odchod ze školy</p>
+            <span className="text-xs text-(--portal-text-subtle) group-hover:text-(--portal-accent) transition-colors">Změnit →</span>
+          </div>
+          <ul className="mt-1.5 space-y-1">
+            {odchody.deti.map((d) => {
+              const { den, dnes: jeDnes, pravidlo } = pravidloProDnes(d, dnes)
+              const kdy = jeDnes ? 'Dnes' : `V ${DNY.find((x) => x.den === den)?.nazev ?? ''}`
+              const osoba = pravidlo?.osoba_id ? odchody.osoby.find((o) => o.id === pravidlo.osoba_id) : null
+              const vyjimka = jeDnes ? d.vyjimky.find((v) => v.datum === dnes) : undefined
+              return (
+                <li key={d.student_id} className="text-xs text-(--portal-text-muted)">
+                  <span className="font-medium text-(--portal-text)">{d.first_name}</span>
+                  {' · '}
+                  {vyjimka ? (
+                    <>
+                      Dnes výjimečně {popisVyjimky(vyjimka, odchody.osoby.find((o) => o.id === vyjimka.osoba_id)?.jmeno)}
+                      {vyjimka.prevzato_at
+                        ? <span className="text-(--portal-success)"> · škola potvrdila</span>
+                        : <span className="text-(--portal-text-subtle)"> · čeká na potvrzení</span>}
+                    </>
+                  ) : !d.povereni ? (
+                    <span className="text-(--portal-warn)">nevyplněno — doplňte prosím</span>
+                  ) : pravidlo ? (
+                    <>
+                      {kdy} <span className="tabular-nums">{pravidlo.cas}</span>
+                      {' · '}
+                      {osoba ? `vyzvedne ${osoba.jmeno}` : ZPUSOB_LABEL[pravidlo.zpusob]}
+                    </>
+                  ) : (
+                    <span className="text-(--portal-text-subtle)">{kdy.toLowerCase()} nezadáno</span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </Link>
+      )}
 
       {/* ── Otevřené pohledávky ────────────────────────────────────── */}
       <section>

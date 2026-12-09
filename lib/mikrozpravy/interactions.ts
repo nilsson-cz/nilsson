@@ -14,6 +14,8 @@ import { nextSendAt, pragueDate } from './quiet-hours'
 import { parseDeadline, parseOptions } from './deadline'
 import { recentMessagesForResults } from './results'
 import { canAmend, correctMessage, retractMessage } from './amend'
+import { followUpInteraction } from '@/lib/discord-bot'
+import { ODCHOD_CID_PREVZIT, prevzitZDiscordu } from '@/lib/odchody-notify'
 
 // lib/mikrozpravy/interactions.ts
 // Router Discord interakcí mikrozpráv (TRD §3.3).
@@ -423,6 +425,29 @@ function handleComponent(i: DiscordInteraction, admin: Admin): Promise<HandlerRe
   const lastColon = cid.lastIndexOf(':')
   const action = cid.slice(0, lastColon)
   const id = cid.slice(lastColon + 1)
+
+  // ── Odchody ze školy (#odchody): Převzít změnu odchodu ──
+  if (action === ODCHOD_CID_PREVZIT) {
+    return {
+      response: { type: R.DEFERRED_UPDATE },
+      later: async () => {
+        try {
+          const staff = await authorize(admin, i)
+          if (!staff) {
+            await followUpInteraction(i.token, { flags: EPHEMERAL, content: NOT_LINKED })
+            return
+          }
+          if (!UUID_RE.test(id)) return
+          const r = await prevzitZDiscordu(admin, id, staff.staffId)
+          if (r.ok) await editInteractionResponse(i.token, r.body)
+          else await followUpInteraction(i.token, { flags: EPHEMERAL, content: r.error })
+        } catch (e) {
+          console.error('[odchody] prevzit', e)
+          await followUpInteraction(i.token, { flags: EPHEMERAL, content: '⚠️ Převzetí se nepodařilo, zkuste to znovu.' }).catch(() => {})
+        }
+      },
+    }
+  }
 
   // „Upravit text" musí odpovědět formulářem hned (nejde odložit) → 1 dotaz na text.
   if (action === CID.edit) return openEditModal(admin, id)

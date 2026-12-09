@@ -5,15 +5,17 @@
  * Volá se přes GitHub Actions workflow (.github/workflows/usage-snapshot.yml),
  * chráněno CRON_SECRET. Lze spustit i ručně: GET /api/cron/usage-snapshot.
  *
- * Tok: adaptéry (Supabase, GitHub, SMSbrána kredit) → uložení snapshotů
+ * Tok: adaptéry (Supabase, GitHub, SMSbrána kredit, Vercel funkce) → uložení snapshotů
  *      → vyhodnocení prahů → při warn/crit/selhání Discord alert řediteli.
  *
  * Cloudflare vyřazeno: doména běží na Forpsi DNS + Vercel edge, žádná CF zóna.
  * Railway vyřazeno: billing API vyžaduje account/workspace auth s vratkým
- * nedokumentovaným schématem. Resend + Vercel = Fáze 2 (nespolehlivé usage API).
+ * nedokumentovaným schématem. Resend = Fáze 2. Vercel: jen Provisioned Memory
+ * + invokace (Fluid Active CPU na Hobby žádné API nevrací — viz fetchVercel).
  *
  * Env: CRON_SECRET (ochrana), DISCORD_MONITORING_WEBHOOK_URL (fallback DISCORD_WEBHOOK_URL),
- *      GH_BILLING_TOKEN, GH_USER, SMSBRANA_LOGIN + SMSBRANA_PASSWORD (kredit). Supabase používá SUPABASE_SERVICE_ROLE_KEY (admin klient).
+ *      GH_BILLING_TOKEN, GH_USER, SMSBRANA_LOGIN + SMSBRANA_PASSWORD (kredit),
+ *      VERCEL_USAGE_TOKEN + VERCEL_USAGE_TEAM_ID. Supabase používá SUPABASE_SERVICE_ROLE_KEY (admin klient).
  */
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -22,7 +24,7 @@ import { createSupabaseAdmin } from '@/lib/supabase-server'
 import { notifyDiscordMessage } from '@/lib/discord'
 import { getSmsCredit } from '@/lib/sms'
 import {
-  fetchGithub, fetchSupabase, fetchSmsbrana,
+  fetchGithub, fetchSupabase, fetchSmsbrana, fetchVercel,
   evaluateAll, buildAlertMessage,
   type ServiceMetric, type ThresholdRow, type EvaluatedMetric,
 } from '@/lib/usage-monitor'
@@ -71,6 +73,7 @@ export async function GET(req: NextRequest) {
     fetchGithub(process.env),
     fetchSupabase(supabaseDbSize),
     fetchSmsbrana(getSmsCredit),
+    fetchVercel(process.env),
   ])
   const metrics: ServiceMetric[] = groups.flat()
 

@@ -16,7 +16,7 @@
  * AppNav (client), tak stránky rozcestníků (server).
  */
 
-import Link from 'next/link'
+import Link from '@/components/nav/HoverPrefetchLink' // prefetch jen při najetí (úspora CPU)
 import type { AllRoles } from '@/app/dashboard/layout'
 
 // ── Ikony (inline SVG — žádná závislost na icon library) ──────────────────
@@ -308,6 +308,15 @@ export const NAV_ITEMS: NavItem[] = [
     bottomNav: false,
   },
   {
+    // Pravidla a postupy — platné řády a potvrzení seznámení (PRD 2026-12-07).
+    href: '/dashboard/pravidla',
+    label: 'Pravidla',
+    icon: Icons.book,
+    roles: ['director', 'vp', 'guide', 'assistant', 'readonly', 'vychovatel'],
+    primaryFor: ['director', 'vp', 'guide', 'assistant', 'readonly', 'vychovatel'],
+    desc: 'Platné vnitřní řády a postupy, potvrzení seznámení',
+  },
+  {
     // Archiv rychlých zpráv z Discordu — posílá se z Discordu, sem se jen nahlíží.
     href: '/dashboard/mikrozpravy',
     label: 'Mikrozprávy',
@@ -473,6 +482,17 @@ export const NAV_ITEMS: NavItem[] = [
     primaryFor: [],
     desc: 'Kniha úrazů a záznamy o úrazu žáků (ČŠI / InspIS)',
     tint: T.rose,
+  },
+  {
+    // Pravidla a postupy — ředitelská správa (PRD 2026-12-07). Zaměstnanecká
+    // část je položka /dashboard/pravidla v hlavním menu.
+    href: '/dashboard/pravidla/sprava',
+    label: 'Pravidla a postupy',
+    icon: Icons.book,
+    roles: ['director'],
+    primaryFor: [],
+    desc: 'Verze vnitřních řádů a postupů s QR ověřením, seznámení zaměstnanců',
+    tint: T.teal,
   },
   {
     href: '/dashboard/nastaveni',

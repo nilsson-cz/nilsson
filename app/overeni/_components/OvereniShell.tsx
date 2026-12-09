@@ -1,9 +1,9 @@
 // app/overeni/_components/OvereniShell.tsx
-// Rám veřejné ověřovací stránky potvrzení o studiu (bez přihlášení).
+// Rám veřejné ověřovací stránky (potvrzení o studiu, verze pravidel) — bez přihlášení.
 
 import { SKOLA } from '@/lib/enrollment/pdf/layout'
 
-export function OvereniShell({ children }: { children: React.ReactNode }) {
+export function OvereniShell({ children, titulek = 'Ověření dokumentu' }: { children: React.ReactNode; titulek?: string }) {
   return (
     <div className="min-h-screen bg-stone-50 dark:bg-stone-950 flex flex-col items-center px-4 py-10">
       <div className="w-full max-w-md space-y-6">
@@ -13,7 +13,7 @@ export function OvereniShell({ children }: { children: React.ReactNode }) {
             IČO {SKOLA.ico} · {SKOLA.adresa}
           </p>
           <h1 className="mt-3 text-xl font-semibold text-stone-900 dark:text-stone-100">
-            Ověření potvrzení o studiu
+            {titulek}
           </h1>
         </div>
         {children}

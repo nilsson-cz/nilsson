@@ -15,33 +15,15 @@ import { randomBytes } from 'node:crypto'
 import QRCode from 'qrcode'
 import { createSupabaseAdmin } from '@/lib/supabase-server'
 import type { PotvrzeniData } from './pdf'
+import { generateKod as generateKodZ, formatKod, normalizeKod, overovaciUrl } from '@/lib/overeni-kod'
 
-const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // 32 znaků, bez 0 O 1 I
-const KOD_LEN = 12
+export { formatKod, normalizeKod, overovaciUrl }
 
 /** Kolik dní je potvrzení platné (ověřovací stránka po té době hlásí „prošlé"). */
 export const PLATNOST_DNI = Math.max(1, Number(process.env.POTVRZENI_PLATNOST_DNI ?? '30') || 30)
 
 export function generateKod(): string {
-  const bytes = randomBytes(KOD_LEN)
-  let out = ''
-  for (let i = 0; i < KOD_LEN; i++) out += ALPHABET[bytes[i] % ALPHABET.length] // 256 % 32 = 0 → bez biasu
-  return out
-}
-
-/** „ABCDEFGHJKLM" → „ABCD-EFGH-JKLM". */
-export function formatKod(kod: string): string {
-  return kod.match(/.{1,4}/g)?.join('-') ?? kod
-}
-
-/** Vstup od uživatele → kanonický kód (velká písmena, bez pomlček/mezer), nebo null. */
-export function normalizeKod(input: string): string | null {
-  const k = input.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  return /^[A-Z2-9]{12}$/.test(k) ? k : null
-}
-
-export function overovaciUrl(baseUrl: string, kod: string): string {
-  return `${baseUrl.replace(/\/+$/, '')}/overeni/${formatKod(kod)}`
+  return generateKodZ((n) => randomBytes(n))
 }
 
 function addDays(iso: string, days: number): string {

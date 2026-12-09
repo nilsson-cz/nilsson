@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { recordDochazka, type OdchodZpusob } from '@/app/actions/druzina'
+import { popisVyjimky, type VyjimkaZpusob as OdchodZpusobPlan } from '@/lib/odchody'
 
 type Status = 'present' | 'absent_excused' | 'absent_unexcused'
 
@@ -29,10 +30,16 @@ type Student = {
   override: boolean | null
   poznamka_odchod: string | null
   dochazka: DochazkaRecord
-  // Konfigurace odchodu z přihlášky (řídí prefill).
-  odchod_sam: boolean
-  odchod_sam_cas: string | null
-  odchod_doprovod: boolean
+  /** Odchod daného dne podle pověření rodiče (192) nebo jednorázové změny (193); null = nezadáno. */
+  odchod: {
+    cas: string
+    zpusob: OdchodZpusobPlan
+    osoba_id: string | null
+    osoba_jmeno: string | null
+    jina_jmeno: string | null
+    vyjimka: boolean
+  } | null
+  /** Pověřené osoby žáka (rodinný seznam) + případně osoba ze zapsaného odchodu. */
   vyzvedavajici: Vyzvedavajici[]
 }
 
@@ -72,10 +79,21 @@ function prefillStatus(s: Student): Status {
   return s.ocekavano ? 'present' : 'absent_excused'
 }
 
-/** Předvyplněný čas odchodu: dítě s „odchod sám" má pevný čas, ostatní konec okna. */
+/** Předvyplněný čas odchodu: z pověření rodiče, jinak konec okna. */
 function prefillOdchod(s: Student): string {
-  if (s.odchod_sam && s.odchod_sam_cas) return hhmm(s.odchod_sam_cas)
-  return DEFAULT_ODCHOD
+  return s.odchod ? hhmm(s.odchod.cas) : DEFAULT_ODCHOD
+}
+
+/** Samostatný odchod je pro daný den povolený rodičem (D7). */
+function smiSamo(s: Student): boolean {
+  return s.odchod?.zpusob === 'samo'
+}
+
+/** Plán odchodu dne pro režim čtení, např. „15:30 · odchází samo". */
+function planLabel(s: Student): string | null {
+  if (!s.odchod) return null
+  const popis = popisVyjimky(s.odchod, s.odchod.osoba_jmeno)
+  return s.odchod.vyjimka ? `Dnes výjimečně: ${popis}` : popis
 }
 
 /**
@@ -88,14 +106,23 @@ function prefillOdchodSel(s: Student): string {
     if (d.odchod_zpusob === 'doprovod' && d.vyzvedavajici_id) return `doprovod:${d.vyzvedavajici_id}`
     return d.odchod_zpusob
   }
-  // Bez zápisu → odvození z přihlášky.
-  if (s.odchod_sam) return 'sam'
-  if (s.odchod_doprovod) {
-    const prvni = s.vyzvedavajici.find((v) => v.aktivni)
-    if (prvni) return `doprovod:${prvni.id}`
-    return 'doprovod'
+  // Bez zápisu → odvození z pověření rodiče pro tento den.
+  if (s.odchod?.zpusob === 'samo') return 'sam'
+  if (s.odchod?.zpusob === 'osoba') {
+    const osoba = s.vyzvedavajici.find((v) => v.aktivni && v.id === s.odchod?.osoba_id)
+      ?? s.vyzvedavajici.find((v) => v.aktivni)
+    if (osoba) return `doprovod:${osoba.id}`
   }
+  if (s.odchod?.zpusob === 'jina_osoba') return 'doprovod'
   return 'zz'
+}
+
+/** Jednorázová „jiná osoba" z výjimky rodiče → předvyplněná poznámka (splní povinnost poznámky). */
+function prefillNote(s: Student): string {
+  if (s.odchod?.zpusob === 'jina_osoba' && !s.dochazka) {
+    return `Vyzvedl(a) ${s.odchod.jina_jmeno ?? 'jiná osoba'} dle jednorázové změny od rodiče, ověřen doklad.`
+  }
+  return ''
 }
 
 /** Rozklad sériové hodnoty na (zpusob, vyzvedavajiciId) pro server action. */
@@ -111,24 +138,28 @@ function odchodLabel(s: Student): string | null {
   if (d.odchod_zpusob === 'zz')  return 'Vyzvedl zákonný zástupce'
   if (d.odchod_zpusob === 'sam') return 'Odešlo samo'
   // doprovod
+  if (!d.vyzvedavajici_id) return 'Vyzvedla jiná osoba (ověřeno se ZZ)'
   const osoba = s.vyzvedavajici.find((v) => v.id === d.vyzvedavajici_id)
   return osoba ? `Vyzvedla: ${osoba.jmeno}` : 'Vyzvedla pověřená osoba'
 }
 
-/** Nabídka způsobů odchodu ve formuláři (ZZ / jmenované osoby / samo). */
+/**
+ * Nabídka způsobů odchodu ve formuláři (D7): ZZ, pověřené osoby, jiná osoba
+ * ověřená telefonem (poznámka povinná) a „Odešlo samo" jen s povolením rodiče
+ * (nebo když je tak už zapsáno — kvůli historii).
+ */
 function odchodOptions(s: Student): { value: string; label: string }[] {
   const opts: { value: string; label: string }[] = [
     { value: 'zz', label: 'Zákonný zástupce (osobně)' },
   ]
   for (const v of s.vyzvedavajici) {
     if (v.aktivni) opts.push({ value: `doprovod:${v.id}`, label: v.jmeno })
-    else if (v.id === s.dochazka?.vyzvedavajici_id) opts.push({ value: `doprovod:${v.id}`, label: `${v.jmeno} (odebrán/a)` })
+    else if (v.id === s.dochazka?.vyzvedavajici_id) opts.push({ value: `doprovod:${v.id}`, label: `${v.jmeno} (už není pověřen/a)` })
   }
-  // Doprovod povolen přihláškou, ale bez konkrétních jmen — generická volba.
-  if (s.odchod_doprovod && !s.vyzvedavajici.some((v) => v.aktivni)) {
-    opts.push({ value: 'doprovod', label: 'Doprovod (osoba neuvedena)' })
+  opts.push({ value: 'doprovod', label: 'Jiná osoba (ověřeno telefonem se ZZ)' })
+  if (smiSamo(s) || s.dochazka?.odchod_zpusob === 'sam') {
+    opts.push({ value: 'sam', label: 'Odešlo samo' })
   }
-  opts.push({ value: 'sam', label: 'Odešlo samo' })
   return opts
 }
 
@@ -161,7 +192,7 @@ export default function DochazkaTable({
       casPrichodu: hhmm(d?.cas_prichodu) || DEFAULT_PRICHOD,
       casOdchodu:  hhmm(d?.cas_odchodu)  || prefillOdchod(student),
       status:      d?.status             ?? prefillStatus(student),
-      note:        d?.note               ?? '',
+      note:        d?.note               ?? prefillNote(student),
       odchodSel:   prefillOdchodSel(student),
     })
     setError(null)
@@ -170,6 +201,10 @@ export default function DochazkaTable({
   function handleSave(studentId: string) {
     setError(null)
     const { odchodZpusob, vyzvedavajiciId } = parseOdchodSel(editData.odchodSel)
+    if (editData.status === 'present' && odchodZpusob === 'doprovod' && !vyzvedavajiciId && !editData.note.trim()) {
+      setError('U jiné osoby napište do poznámky, kdo dítě vyzvedl a že jste to ověřili telefonem se zákonným zástupcem.')
+      return
+    }
     startTransition(async () => {
       const result = await recordDochazka({
         studentId,
@@ -226,6 +261,7 @@ export default function DochazkaTable({
             const hint = expectedHint(student)
             const badge = sourceBadge(student)
             const odchod = odchodLabel(student)
+            const plan = planLabel(student)
 
             return (
               <li key={student.id} className="px-5 py-3">
@@ -246,6 +282,13 @@ export default function DochazkaTable({
                           {d.cas_odchodu  && <span>↑ {hhmm(d.cas_odchodu)}</span>}
                           {odchod && <span className="text-stone-500">· {odchod}</span>}
                           {d.note         && <span className="italic">{d.note}</span>}
+                        </div>
+                      )}
+                      {!d && (
+                        <div className="text-xs mt-0.5">
+                          {plan
+                            ? <span className="text-stone-500"><span className="text-stone-400">Odchod:</span> {plan}</span>
+                            : <span className="text-amber-700">Odchod nezadán rodičem</span>}
                         </div>
                       )}
                       {student.poznamka_odchod && (
@@ -281,6 +324,16 @@ export default function DochazkaTable({
                   <div className="space-y-3">
                     <div className="text-sm font-medium text-stone-900">
                       {student.last_name} {student.first_name}
+                    </div>
+
+                    <div className="text-xs text-stone-600 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2">
+                      <span className="text-stone-400">Odchod podle rodiče:</span>{' '}
+                      {plan ?? <span className="text-amber-700">nezadáno</span>}
+                      {!smiSamo(student) && (
+                        <span className="block text-stone-400 mt-0.5">
+                          Samostatný odchod na dnešek povolený nemá — při pochybnosti zavolejte zákonnému zástupci.
+                        </span>
+                      )}
                     </div>
 
                     {student.poznamka_odchod && (

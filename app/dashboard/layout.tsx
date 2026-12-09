@@ -68,6 +68,14 @@ export default async function DashboardLayout({
     .from('duvera_podnet')
     .select('id', { count: 'exact', head: true })
 
+  // Pravidla a postupy: odznak „k potvrzení" (PRD D22) — počet vlastních dokumentů
+  // čekajících na potvrzení seznámení (i po lhůtě). Chyba = bez odznaku.
+  const { data: pravidlaStav } = await supabase.rpc('pravidla_stav', { p_staff_id: staff.id })
+  const kPotvrzeni = (pravidlaStav ?? []).filter(
+    (r) => r.staff_id === staff.id && (r.stav === 'ceka' || r.stav === 'po_lhute'),
+  ).length
+  const odznaky = { '/dashboard/pravidla': kPotvrzeni }
+
   const { data: guardianSelf } = await supabase.rpc('get_or_link_guardian_self')
   const jeRodic = (guardianSelf?.length ?? 0) > 0
 
@@ -88,7 +96,7 @@ export default async function DashboardLayout({
     <div className="flex h-dvh bg-stone-50 dark:bg-stone-950 overflow-hidden">
       {/* ── SIDEBAR (desktop lg+) ────────────────────────────────────────── */}
       <aside className="hidden lg:flex lg:flex-shrink-0">
-        <AppNav staff={currentStaff} variant="sidebar" prepnoutNaRodice={jeRodic} />
+        <AppNav staff={currentStaff} variant="sidebar" prepnoutNaRodice={jeRodic} odznaky={odznaky} />
       </aside>
 
       {/* ── MAIN AREA ───────────────────────────────────────────────────── */}
@@ -122,7 +130,7 @@ export default async function DashboardLayout({
 
       {/* ── BOTTOM NAV (mobile <lg) ──────────────────────────────────────── */}
       <div className="lg:hidden">
-        <AppNav staff={currentStaff} variant="bottom" prepnoutNaRodice={jeRodic} />
+        <AppNav staff={currentStaff} variant="bottom" prepnoutNaRodice={jeRodic} odznaky={odznaky} />
       </div>
     </div>
   )

@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
     '/dashboard/duvera/plakat': ['./lib/katalogovy-list/fonts/**'],
     '/dashboard/duvera/zavazek/pdf': ['./lib/katalogovy-list/fonts/**'],
     '/dashboard/duvera/zprava/pdf': ['./lib/katalogovy-list/fonts/**'],
+    // Pravidla a postupy: font QR boxu razítkované kopie (lib/pravidla/razitko.ts).
+    '/api/pravidla/verze/[verzeId]/pdf': ['./lib/katalogovy-list/fonts/**'],
+    '/overeni/[kod]/pdf': ['./lib/katalogovy-list/fonts/**'],
+    '/dashboard/pravidla/stahnout/[kod]': ['./lib/katalogovy-list/fonts/**'],
+    '/dashboard/pravidla/[dokumentId]': ['./lib/katalogovy-list/fonts/**'],
+    '/dashboard/pravidla/sprava/[dokumentId]': ['./lib/katalogovy-list/fonts/**'],
+    '/dashboard/pravidla/sprava/verze/[verzeId]': ['./lib/katalogovy-list/fonts/**'],
+    '/api/pravidla/prehled/pdf': ['./lib/katalogovy-list/fonts/**'],
   },
   experimental: {
   },

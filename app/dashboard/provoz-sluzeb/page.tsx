@@ -4,8 +4,8 @@
  *
  * Čte poslední snapshoty z usage_snapshots (plní denní cron usage-snapshot) a
  * konfiguraci prahů z usage_thresholds. Aktivní metriky: Supabase, GitHub Actions,
- * SMSbrána (kredit — metrika typu „minimum", viz FLOOR_METRICS).
- * (Cloudflare + Railway vyřazeny — viz lib/usage-monitor.ts.) Resend + Vercel = Fáze 2.
+ * SMSbrána (kredit — metrika typu „minimum", viz FLOOR_METRICS), Vercel (funkce za 30 dní).
+ * (Cloudflare + Railway vyřazeny — viz lib/usage-monitor.ts.) Resend = Fáze 2.
  *
  * Guard: jen director (RLS director-only navíc vynucuje DB). Tabulky nejsou
  * v types/database.ts → supabase.
@@ -23,6 +23,7 @@ const SERVICE_LABEL: Record<string, string> = {
   supabase: 'Supabase',
   github: 'GitHub Actions',
   smsbrana: 'SMSbrána',
+  vercel: 'Vercel',
 }
 
 /** Adaptéry, které limit hlásí samy (ruční limit se u nich needituje).
@@ -209,6 +210,8 @@ export default async function ProvozSluzebPage() {
           „Info" = metrika bez tvrdého limitu (sleduje se jen trend). „Nedostupné" = adaptér při posledním běhu selhal
           (najeď na štítek pro detail). Alerty na Discord chodí jen u metrik se zapnutým prahem při úrovni Zvýšené/Kritické.
           Kredit SMSbrány je „minimum": pod nastavenou hranicí je Kritické a alert chodí denně, dokud se nedobije.
+          Vercel se počítá za klouzavých 30 dní; Fluid Active CPU (limit 4 h) API nevrací — sleduj ho přímo
+          ve Vercelu (Usage) nebo přes jeho e-mailové notifikace.
         </p>
       </section>
 
@@ -217,7 +220,7 @@ export default async function ProvozSluzebPage() {
         <div className="border-t border-gray-100 dark:border-stone-800 pt-6">
           <h2 className="text-base font-semibold text-gray-900 dark:text-stone-100">Prahy a limity</h2>
           <p className="text-sm text-gray-500 dark:text-stone-400 mt-0.5">
-            Ruční limit uprav tam, kde ho API nehlásí (Supabase, GitHub) — např. podle svého tarifu.
+            Ruční limit uprav tam, kde ho API nehlásí (Supabase, GitHub, Vercel) — např. podle svého tarifu.
             Poměry zadej v procentech; kritický ≥ upozornění. U kreditu SMSbrány je limit spodní hranice (minimum v Kč).
           </p>
         </div>

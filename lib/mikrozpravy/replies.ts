@@ -1,5 +1,5 @@
 import 'server-only'
-import { discordFetch } from '@/lib/discord-bot'
+import { discordFetch, DiscordApiError } from '@/lib/discord-bot'
 import type { Admin, MicroMessage } from './data'
 import { getMessageGroupIds, listGroups } from './data'
 import { publicBaseUrl } from './env'
@@ -67,8 +67,16 @@ export async function notifyNewReplies(admin: Admin): Promise<number> {
       await markDone()
       sent += n
     } catch (e) {
+      if (e instanceof DiscordApiError && (e.status === 403 || e.status === 404)) {
+        // Trvalá chyba (bot nemá přístup ke kanálu / kanál zmizel): opakování
+        // nepomůže, jen by každou minutu volalo Discord (audit CPU 2026-12-09).
+        // Odpověď zůstává uložená a viditelná v Nilssonu, jen bez upozornění.
+        console.error(`[mikrozpravy/replies] notify ${messageId}: Discord ${e.status} — vzdávám, upozornění neodešlo (zkontroluj přístup bota do kanálu ${m.discord_channel_id})`)
+        await markDone()
+        continue
+      }
       console.error('[mikrozpravy/replies] notify', messageId, e)
-      // notified_at zůstává NULL → zkusí se příští tick
+      // notified_at zůstává NULL → zkusí se příští tick (přechodná chyba)
     }
   }
   return sent

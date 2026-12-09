@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/nav/HoverPrefetchLink' // prefetch jen při najetí (úspora CPU)
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
 
@@ -130,6 +130,16 @@ const MORE_NAV_ITEMS = [
         <path strokeLinecap="round" strokeLinejoin="round"
           d="M12 21c-3.6-2.4-7.2-4.95-7.2-9A4.8 4.8 0 0 1 12 8.4a4.8 4.8 0 0 1 7.2 3.6c0 4.05-3.6 6.6-7.2 9Z" />
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 8.4V6M9 4.5h6" />
+      </svg>
+    ),
+  },
+  {
+    href: '/portal/odchody',
+    label: 'Odchod ze školy',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5">
+        <path strokeLinecap="round" strokeLinejoin="round"
+          d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
       </svg>
     ),
   },

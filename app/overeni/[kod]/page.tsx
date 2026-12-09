@@ -1,11 +1,14 @@
-// app/overeni/[kod]/page.tsx — veřejné ověření konkrétního potvrzení o studiu.
-// Bez přihlášení. Čte evidenci (migrace 170) service-role klientem jen podle
-// neuhodnutelného kódu a ukáže snapshot údajů, které škola vydala, + stav.
+// app/overeni/[kod]/page.tsx — veřejné ověření dokumentu podle kódu.
+// Bez přihlášení. Resolver zkusí potvrzení o studiu (migrace 170), pak verzi
+// dokumentu Pravidla a postupy (migrace 195). Čte service-role klientem jen
+// podle neuhodnutelného kódu.
 
 import { normalizeKod, najdiPotvrzeni, type OvereniStav } from '@/lib/potvrzeni-o-studiu/overeni'
+import { najdiVerzi } from '@/lib/pravidla/overeni'
 import { OvereniShell, KodForm } from '../_components/OvereniShell'
+import { OvereniPravidla } from '../_components/OvereniPravidla'
 
-export const metadata = { title: 'Ověření potvrzení o studiu', robots: { index: false, follow: false } }
+export const metadata = { title: 'Ověření dokumentu', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
 
 function fmt(iso: string | null): string {
@@ -46,12 +49,14 @@ export default async function OvereniKodPage({ params }: { params: Promise<{ kod
   const { kod: raw } = await params
   const kod = normalizeKod(decodeURIComponent(raw))
   const z = kod ? await najdiPotvrzeni(kod) : null
+  const pravidla = kod && !z ? await najdiVerzi(kod) : null
+  if (pravidla) return <OvereniPravidla z={pravidla} />
 
   if (!z) {
     return (
       <OvereniShell>
         <div className="rounded-xl border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950 p-5 space-y-1">
-          <p className="font-medium text-red-900 dark:text-red-200">Potvrzení s tímto kódem neexistuje</p>
+          <p className="font-medium text-red-900 dark:text-red-200">Dokument s tímto kódem neexistuje</p>
           <p className="text-sm text-red-800 dark:text-red-300">
             Zkontrolujte opsaný kód. Pokud sedí, dokument nevydala tato škola.
           </p>
@@ -67,7 +72,7 @@ export default async function OvereniKodPage({ params }: { params: Promise<{ kod
     .join(', ')
 
   return (
-    <OvereniShell>
+    <OvereniShell titulek="Ověření potvrzení o studiu">
       <div className={`rounded-xl border p-5 space-y-1 ${stav.cls}`}>
         <p className="font-medium">{stav.label}</p>
         <p className="text-sm opacity-90">{stav.text}</p>

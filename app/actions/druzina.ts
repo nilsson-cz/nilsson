@@ -345,6 +345,48 @@ export async function recordDochazka(input: {
   const odchodZpusob = input.odchodZpusob ?? null
   const vyzvedavajiciId = odchodZpusob === 'doprovod' ? (input.vyzvedavajiciId || null) : null
 
+  // Kontrola odchodu (Odchody ze školy D7, migrace 192) — jen u přítomného dítěte
+  // a jen při změně oproti už zapsanému stavu (oprava staré docházky neblokuje).
+  if (input.status === 'present' && odchodZpusob) {
+    const { data: puvodni } = await supabase
+      .from('druzina_dochazka')
+      .select('odchod_zpusob, vyzvedavajici_id')
+      .eq('student_id', input.studentId)
+      .eq('datum', input.datum)
+      .maybeSingle()
+
+    if (odchodZpusob === 'sam' && puvodni?.odchod_zpusob !== 'sam') {
+      const { data: plan } = await supabase.rpc('odchod_efektivni', {
+        p_student_ids: [input.studentId],
+        p_datum: input.datum,
+      })
+      if (plan?.[0]?.zpusob !== 'samo') {
+        return { success: false, error: 'Samostatný odchod nemá dítě na tento den od rodiče povolený — zavolejte zákonnému zástupci.' }
+      }
+    }
+
+    if (odchodZpusob === 'doprovod' && !vyzvedavajiciId && !input.note?.trim()) {
+      return { success: false, error: 'U jiné osoby napište do poznámky, kdo dítě vyzvedl a že jste to ověřili telefonem se zákonným zástupcem.' }
+    }
+
+    if (vyzvedavajiciId && vyzvedavajiciId !== puvodni?.vyzvedavajici_id) {
+      const { data: vazba } = await supabase
+        .from('poverena_osoba_zak')
+        .select('osoba_id')
+        .eq('osoba_id', vyzvedavajiciId)
+        .eq('student_id', input.studentId)
+        .maybeSingle()
+      const { data: osoba } = await supabase
+        .from('poverena_osoba')
+        .select('zruseno_at')
+        .eq('id', vyzvedavajiciId)
+        .maybeSingle()
+      if (!vazba || !osoba || osoba.zruseno_at !== null) {
+        return { success: false, error: 'Tato osoba není u dítěte pověřená vyzvedáváním. Zvolte „Jiná osoba" a ověřte to telefonem se zákonným zástupcem.' }
+      }
+    }
+  }
+
   const schoolYear = await getActiveSchoolYear()
   const oddeleniId = await getOddeleniId(supabase, schoolYear)
   if (!oddeleniId) return { success: false, error: 'Oddělení družiny nenalezeno pro školní rok ' + schoolYear + '. Založte oddělení ve Školní družině.' }

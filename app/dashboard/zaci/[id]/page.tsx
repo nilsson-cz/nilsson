@@ -10,6 +10,7 @@ import StudentConsentNotice from '@/app/dashboard/_components/StudentConsentNoti
 import WithdrawStudentButton from './_components/WithdrawStudentButton'
 import StudijniSmlouvaButton from './_components/StudijniSmlouvaButton'
 import AddressesPanel from './_components/AddressesPanel'
+import OdchodSekce from './_components/OdchodSekce'
 import { getStudentAddresses, getGuardianAddresses, type AddressRow } from '@/lib/addresses'
 import type { ValidovanaAdresa } from '@/lib/enrollment/types'
 import { educationModeLabel } from '@/lib/zpusob-psd'
@@ -358,6 +359,11 @@ export default async function ZakDetailPage({
             })}
           </div>
         )}
+      </Section>
+
+      {/* Odchod ze školy (migrace 192) — mění rodič v portálu */}
+      <Section title="Odchod ze školy">
+        <OdchodSekce studentId={id} />
       </Section>
 
       {/* Adresy (jednotný model) — editace ředitel/VP */}

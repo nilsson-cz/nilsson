@@ -10,7 +10,7 @@ import {
   type DnyDochazky,
 } from '@/app/actions/druzina-prihlasky'
 import type { ChildPrihlaska } from '../page'
-import VyzvedavajiciSeznam from './VyzvedavajiciSeznam'
+import Link from 'next/link'
 
 const DNY: { kod: 'po' | 'ut' | 'st' | 'ct' | 'pa'; label: string }[] = [
   { kod: 'po', label: 'Pondělí' },
@@ -138,8 +138,11 @@ export default function DruzinaPrihlaskaCard({ item }: { item: ChildPrihlaska })
         </p>
       )}
 
-      {item.jizPrihlasen && item.enrollmentId && (
-        <VyzvedavajiciSeznam enrollmentId={item.enrollmentId} osoby={item.vyzvedavajici} />
+      {item.jizPrihlasen && (
+        <p className="text-xs text-gray-500 pt-2 border-t border-gray-100">
+          Kdy a jak dítě odchází a kdo ho smí vyzvedávat, nastavíte v sekci{' '}
+          <Link href="/portal/odchody" className="text-emerald-700 hover:underline">Odchod ze školy</Link>.
+        </p>
       )}
 
       {!item.jizPrihlasen && p && p.stav === 'odeslana' && (

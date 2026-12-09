@@ -6,10 +6,11 @@
 // celý cron. Čisté funkce (evaluate*, buildAlertMessage) jsou bez side-efektů,
 // testovatelné samostatně.
 //
-// Aktivní: Supabase, GitHub Actions, SMSbrána (kredit). (Cloudflare vyřazen — doména běží na Forpsi
+// Aktivní: Supabase, GitHub Actions, SMSbrána (kredit), Vercel (Fluid Provisioned
+// Memory + invokace funkcí za klouzavých 30 dní). (Cloudflare vyřazen — doména běží na Forpsi
 // DNS + Vercel edge, žádná CF zóna. Railway vyřazen — billing API vyžaduje
 // account/workspace auth s vratkým nedokumentovaným schématem; nestálo to za to.)
-// Resend + Vercel = Fáze 2.
+// Resend = Fáze 2. Vercel Fluid Active CPU se cronem získat nedá (viz fetchVercel).
 
 // ─── Typy ────────────────────────────────────────────────────────────────────
 
@@ -126,6 +127,7 @@ const SERVICE_LABEL: Record<string, string> = {
   supabase: 'Supabase',
   github: 'GitHub Actions',
   smsbrana: 'SMSbrána',
+  vercel: 'Vercel',
 }
 
 function fmtPct(ratio: number): string {
@@ -281,4 +283,78 @@ export async function fetchSmsbrana(getCredit: () => Promise<number>): Promise<S
   } catch (e) {
     return [fail('smsbrana', 'credit_czk', 'Kč', e instanceof Error ? e.message : 'credit_info error')]
   }
+}
+
+/**
+ * Vercel (Hobby) — kvóty funkcí za klouzavých 30 dní (Hobby nemá fakturační
+ * cyklus, limity se počítají za posledních 30 dní).
+ * Endpoint: GET https://api.vercel.com/v2/usage?type=requests&from&to&teamId
+ * (nedokumentovaný, ale stabilní — používá ho dashboard; vrací denní řádky).
+ *
+ *   - fluid_memory_gbh  = Σ function_execution_{successful,error,timeout}_gb_hours
+ *                         (Fluid Provisioned Memory, Hobby 360 GB-h)
+ *   - invocations_30d   = Σ function_invocation_{successful,error,timeout,throttle}_count
+ *                         (Hobby 1 000 000)
+ *
+ * Fluid Active CPU (Hobby 4 h) tu NENÍ: na Hobby ho nevrací žádné API
+ * (/v1/billing/charges → 404, /v2/observability/query → 402 Observability Plus)
+ * a stránka Usage ho renderuje serverově jen pro přihlášený prohlížeč (API token
+ * → 307 na login). Ověřeno 2026-12-08. Hlídat přes nativní notifikace Vercelu.
+ *
+ * GB-h vychází o pár % výš než v dashboardu (denní řádky se zarovnávají na
+ * celé dny), invokace sedí. Limity API nevrací → manual_limit z prahu.
+ *
+ * Env: VERCEL_USAGE_TOKEN (access token s přístupem k týmu), VERCEL_USAGE_TEAM_ID.
+ */
+export async function fetchVercel(
+  env: NodeJS.ProcessEnv,
+  now: Date = new Date(),
+): Promise<ServiceMetric[]> {
+  const failAll = (note: string): ServiceMetric[] => [
+    fail('vercel', 'fluid_memory_gbh', 'GB-h', note),
+    fail('vercel', 'invocations_30d', 'invokací', note),
+  ]
+  const token = env.VERCEL_USAGE_TOKEN
+  const teamId = env.VERCEL_USAGE_TEAM_ID
+  if (!token || !teamId) return failAll('chybí VERCEL_USAGE_TOKEN / VERCEL_USAGE_TEAM_ID')
+
+  const from = new Date(now.getTime() - 30 * 86400_000).toISOString()
+  const url = 'https://api.vercel.com/v2/usage?type=requests'
+    + `&teamId=${encodeURIComponent(teamId)}`
+    + `&from=${encodeURIComponent(from)}&to=${encodeURIComponent(now.toISOString())}`
+  try {
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+    if (!res.ok) {
+      const body = await res.text().catch(() => '')
+      let reason = ''
+      try { reason = (JSON.parse(body) as { error?: { message?: string } }).error?.message ?? '' } catch { /* není JSON */ }
+      return failAll(`HTTP ${res.status}${reason ? `: ${reason.slice(0, 160)}` : ''}`)
+    }
+    const json = (await res.json()) as { data?: unknown }
+    if (!Array.isArray(json?.data)) return failAll('neočekávaný tvar odpovědi (data)')
+    return sumVercelUsage(json.data)
+  } catch (e) {
+    return failAll(e instanceof Error ? e.message : 'fetch error')
+  }
+}
+
+/** Čistá část fetchVercel: sečte denní řádky /v2/usage do dvou metrik. */
+export function sumVercelUsage(days: Record<string, unknown>[]): ServiceMetric[] {
+  const sum = (keys: string[]) => days.reduce(
+    (acc, d) => acc + keys.reduce((a, k) => a + (Number(d?.[k]) || 0), 0), 0)
+  const gbh = sum([
+    'function_execution_successful_gb_hours',
+    'function_execution_error_gb_hours',
+    'function_execution_timeout_gb_hours',
+  ])
+  const inv = sum([
+    'function_invocation_successful_count',
+    'function_invocation_error_count',
+    'function_invocation_timeout_count',
+    'function_invocation_throttle_count',
+  ])
+  return [
+    { service: 'vercel', metric: 'fluid_memory_gbh', value: gbh, unit: 'GB-h', limitValue: null, ok: true },
+    { service: 'vercel', metric: 'invocations_30d', value: inv, unit: 'invokací', limitValue: null, ok: true },
+  ]
 }

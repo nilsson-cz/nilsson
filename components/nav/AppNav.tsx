@@ -18,7 +18,7 @@ import { NilssonLogo } from '@/components/NilssonLogo'
  * v3 — extrakce nav configu do nav-items.tsx, main/overflow model
  */
 
-import Link from 'next/link'
+import Link from '@/components/nav/HoverPrefetchLink' // prefetch jen při najetí (úspora CPU)
 import { usePathname, useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { createBrowserClient } from '@supabase/ssr'
@@ -80,9 +80,27 @@ type AppNavProps = {
   variant: 'sidebar' | 'bottom'
   /** Zaměstnanec je zároveň zákonný zástupce → odkaz do rodičovského portálu. */
   prepnoutNaRodice?: boolean
+  /** Počty k vyřízení u položek menu podle href (např. Pravidla: k potvrzení). 0 = bez odznaku. */
+  odznaky?: Record<string, number>
 }
 
-export default function AppNav({ staff, variant, prepnoutNaRodice = false }: AppNavProps) {
+function Odznak({ pocet, title }: { pocet: number; title?: string }) {
+  if (pocet <= 0) return null
+  return (
+    <span
+      title={title}
+      className="ml-auto inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-orange-500 px-1.5 text-[11px] font-semibold leading-none text-white"
+    >
+      {pocet > 99 ? '99+' : pocet}
+    </span>
+  )
+}
+
+const ODZNAK_TITLE: Record<string, string> = {
+  '/dashboard/pravidla': 'Dokumenty k potvrzení seznámení',
+}
+
+export default function AppNav({ staff, variant, prepnoutNaRodice = false, odznaky = {} }: AppNavProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -144,6 +162,7 @@ export default function AppNav({ staff, variant, prepnoutNaRodice = false }: App
                     {item.icon}
                   </span>
                   {item.label}
+                  <Odznak pocet={odznaky[item.href] ?? 0} title={ODZNAK_TITLE[item.href]} />
                 </Link>
               </li>
             ))}
@@ -213,7 +232,12 @@ export default function AppNav({ staff, variant, prepnoutNaRodice = false }: App
                   }
                 `}
               >
-                <span className="w-5 h-5">{item.icon}</span>
+                <span className="relative w-5 h-5">
+                  {item.icon}
+                  {(odznaky[item.href] ?? 0) > 0 && (
+                    <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-white dark:ring-stone-900" />
+                  )}
+                </span>
                 <span className="text-[10px] font-medium">{item.label}</span>
                 {isActive(item.href) && (
                   <span className="absolute bottom-0 w-6 h-0.5 bg-emerald-600 rounded-full" />
@@ -230,7 +254,12 @@ export default function AppNav({ staff, variant, prepnoutNaRodice = false }: App
                   drawerOpen ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 hover:text-stone-600 dark:hover:text-stone-300'
                 }`}
               >
-                <span className="w-5 h-5">{Icons.hamburger}</span>
+                <span className="relative w-5 h-5">
+                  {Icons.hamburger}
+                  {drawerItems.some((i) => (odznaky[i.href] ?? 0) > 0) && (
+                    <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-white dark:ring-stone-900" />
+                  )}
+                </span>
                 <span className="text-[10px] font-medium">Více</span>
               </button>
             </li>
@@ -269,6 +298,7 @@ export default function AppNav({ staff, variant, prepnoutNaRodice = false }: App
                   >
                     <span className="w-5 h-5 shrink-0">{item.icon}</span>
                     <span className="text-sm font-medium">{item.label}</span>
+                    <Odznak pocet={odznaky[item.href] ?? 0} title={ODZNAK_TITLE[item.href]} />
                   </Link>
                 </li>
               ))}

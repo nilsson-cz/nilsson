@@ -4,6 +4,7 @@ import Link from 'next/link'
 import DochazkaTable from './_components/DochazkaTable'
 import { getActiveSchoolYear } from '@/lib/school-year'
 import { getNedochazejiciPsd } from '@/lib/zpusob-psd-server'
+import type { VyjimkaZpusob as OdchodZpusobPlan } from '@/lib/odchody'
 
 // Docházka družiny (vrstva „realita"). Seznam žáků a jejich očekávaná docházka
 // pro daný den pochází z RPC druzina_den_ocekavani (migrace 079/081): skládá
@@ -32,17 +33,8 @@ type DochazkaRow = {
   vyzvedavajici_id: string | null
 }
 
-type EnrollmentRow = {
+type OsobaRow = {
   id: string
-  student_id: string
-  odchod_sam: boolean
-  odchod_sam_cas: string | null
-  odchod_doprovod: boolean
-}
-
-type VyzvedavajiciRow = {
-  id: string
-  enrollment_id: string
   jmeno: string
   zruseno_at: string | null
 }
@@ -111,45 +103,54 @@ export default async function DruzinaDocházkaPage({
     ((dochazkaRaw as DochazkaRow[]) ?? []).map((d) => [d.student_id, d]),
   )
 
-  // Konfigurace odchodu z přihlášky (aktivní zápis pro daný den) — řídí prefill
-  // časů i způsobu odchodu ve formuláři. Personál čte enrollments (RLS 021/080).
-  const { data: enrollRaw } = studentIds.length > 0
-    ? await supabase
-        .from('druzina_enrollments')
-        .select('id, student_id, odchod_sam, odchod_sam_cas, odchod_doprovod')
-        .eq('oddeleni_id', oddeleniId as string)
-        .in('student_id', studentIds)
-        .lte('date_from', datum)
-        .or(`date_to.is.null,date_to.gte.${datum}`)
-        .order('date_from', { ascending: false })
+  // Odchod daného dne podle trvalého pověření rodiče (migrace 192), případně
+  // jednorázové změny (výjimka, migrace 193) — řídí prefill času i způsobu odchodu
+  // a kontrolu „Odešlo samo". Žák bez pravidla chybí.
+  const { data: odchodRaw } = studentIds.length > 0
+    ? await supabase.rpc('odchod_efektivni', { p_student_ids: studentIds, p_datum: datum })
     : { data: [] }
-  // Nejnovější aktivní zápis per žák (řazeno date_from DESC → první vyhrává).
-  const enrollMap = new Map<string, EnrollmentRow>()
-  for (const e of (enrollRaw as EnrollmentRow[]) ?? []) {
-    if (!enrollMap.has(e.student_id)) enrollMap.set(e.student_id, e)
-  }
+  const odchodMap = new Map((odchodRaw ?? []).map((o) => [o.student_id, {
+    cas: o.cas,
+    zpusob: o.zpusob as OdchodZpusobPlan,
+    osoba_id: o.osoba_id,
+    osoba_jmeno: o.osoba_jmeno,
+    jina_jmeno: o.jina_jmeno,
+    vyjimka: o.zdroj === 'vyjimka',
+  }]))
 
-  // Seznam pověřených vyzvedávajících osob per zápis (jen director/vychovatel —
-  // RLS druzina_vyzvedavajici_select_staff; ostatní personál dostane prázdno).
-  // Včetně osob odebraných rodičem (migrace 166) — kvůli jménu u starších zápisů.
-  const enrollmentIds = Array.from(enrollMap.values()).map((e) => e.id)
-  const { data: vyzvedRaw } = enrollmentIds.length > 0
-    ? await supabase
-        .from('druzina_vyzvedavajici')
-        .select('id, enrollment_id, jmeno, zruseno_at')
-        .in('enrollment_id', enrollmentIds)
-        .order('jmeno')
+  // Pověřené osoby žáků (rodinný seznam, RLS can_read_student_ext) + osoby, na které
+  // ukazují už zapsané odchody (i odebrané — kvůli jménu v historii).
+  const { data: vazbyRaw } = studentIds.length > 0
+    ? await supabase.from('poverena_osoba_zak').select('osoba_id, student_id').in('student_id', studentIds)
     : { data: [] }
-  const vyzvedByEnrollment = new Map<string, { id: string; jmeno: string; aktivni: boolean }[]>()
-  for (const v of (vyzvedRaw as VyzvedavajiciRow[]) ?? []) {
-    const arr = vyzvedByEnrollment.get(v.enrollment_id) ?? []
-    arr.push({ id: v.id, jmeno: v.jmeno, aktivni: v.zruseno_at === null })
-    vyzvedByEnrollment.set(v.enrollment_id, arr)
+  const vazby = vazbyRaw ?? []
+  const osobaIds = Array.from(new Set([
+    ...vazby.map((v) => v.osoba_id),
+    ...Array.from(dochazkaMap.values()).map((d) => d.vyzvedavajici_id).filter((x): x is string => !!x),
+  ]))
+  const { data: osobyRaw } = osobaIds.length > 0
+    ? await supabase.from('poverena_osoba').select('id, jmeno, zruseno_at').in('id', osobaIds).order('jmeno')
+    : { data: [] }
+  const osobaById = new Map(((osobyRaw as OsobaRow[]) ?? []).map((o) => [o.id, o]))
+
+  function osobyZaka(studentId: string, historickaId: string | null) {
+    const ids = vazby.filter((v) => v.student_id === studentId).map((v) => v.osoba_id)
+    if (historickaId && !ids.includes(historickaId)) ids.push(historickaId)
+    return ids
+      .map((id) => osobaById.get(id))
+      .filter((o): o is OsobaRow => !!o)
+      .map((o) => ({
+        id: o.id,
+        jmeno: o.jmeno,
+        // Odebraná osoba nebo osoba už nepřiřazená k žákovi → jen pro historii.
+        aktivni: o.zruseno_at === null && vazby.some((v) => v.osoba_id === o.id && v.student_id === studentId),
+      }))
+      .sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs'))
   }
 
   // Očekávaní žáci (RPC už řadí dle příjmení/jména) + přilepená realita + odchod.
   const students = expected.map((e) => {
-    const enr = enrollMap.get(e.student_id) ?? null
+    const dochazka = dochazkaMap.get(e.student_id) ?? null
     return {
       id: e.student_id,
       first_name: e.first_name,
@@ -159,11 +160,9 @@ export default async function DruzinaDocházkaPage({
       vzor_default: e.vzor_default,
       override: e.override,
       poznamka_odchod: e.poznamka_odchod,
-      dochazka: dochazkaMap.get(e.student_id) ?? null,
-      odchod_sam: enr?.odchod_sam ?? false,
-      odchod_sam_cas: enr?.odchod_sam_cas ?? null,
-      odchod_doprovod: enr?.odchod_doprovod ?? false,
-      vyzvedavajici: enr ? (vyzvedByEnrollment.get(enr.id) ?? []) : [],
+      dochazka,
+      odchod: odchodMap.get(e.student_id) ?? null,
+      vyzvedavajici: osobyZaka(e.student_id, dochazka?.vyzvedavajici_id ?? null),
     }
   })
 
