@@ -1,6 +1,7 @@
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import Link from 'next/link'
 import { PushOnboarding } from './_components/PushOnboarding'
+import { datumCz } from '@/lib/pravidla/vstup'
 import { pushPilotEnabled } from '@/lib/push/pilot'
 import { DNY, ZPUSOB_LABEL, dnesPraha, parseOdchodPortal, popisVyjimky, pravidloProDnes } from '@/lib/odchody'
 
@@ -40,11 +41,35 @@ export default async function PortalDashboardPage() {
   const { data: selfRows } = await supabase.rpc('get_or_link_guardian_self')
   const showPush = pushPilotEnabled(selfRows?.[0]?.id ?? null)
 
+  // Školní řád k potvrzení (Pravidla a postupy pro rodiče, migrace 201).
+  // Vždy s vlastním p_guardian_id — ředitel-rodič by jinak dostal všechny.
+  const guardianId = selfRows?.[0]?.id ?? null
+  const { data: radRows } = guardianId
+    ? await supabase.rpc('pravidla_stav_zz', { p_guardian_id: guardianId })
+    : { data: null }
+  const radCeka = (radRows ?? []).filter((r) => r.stav !== 'potvrzeno')
+  const radLhuta = radCeka.map((r) => r.lhuta_do).sort()[0] ?? null
+
   return (
     <div className="space-y-6">
 
       {/* ── Upozornění (web push, Mikrozprávy F1-0) ────────────────── */}
       {showPush && <PushOnboarding />}
+
+      {/* ── Školní řád k potvrzení ─────────────────────────────────── */}
+      {radCeka.length > 0 && radLhuta && (
+        <Link
+          href="/portal/skolni-rad"
+          className="block rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900
+            hover:bg-orange-100 dark:border-orange-900 dark:bg-orange-950 dark:text-orange-200"
+        >
+          <span className="font-medium">Prosíme o potvrzení: Školní řád</span>
+          <span className="block text-xs opacity-80">
+            Přečtěte si {radCeka.length > 1 ? `${radCeka.length} dokumenty` : 'dokument'} a potvrďte seznámení do{' '}
+            {datumCz(radLhuta)} →
+          </span>
+        </Link>
+      )}
 
       {/* ── Metriky ────────────────────────────────────────────────── */}
       <div className="grid grid-cols-3 gap-3">

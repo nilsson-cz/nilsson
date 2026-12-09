@@ -200,3 +200,19 @@ test('kvíz: vyhodnocení, snímek, veřejná podoba, otisk', () => {
   assert.equal(otisk(otazky), otisk(v))
   assert.notEqual(otisk(otazky), otisk([{ ...otazky[0], text: 'Jiná' }, otazky[1]]))
 })
+
+import { parseDokumentMeta } from './vstup'
+
+test('dokument: Seznámit rodiče (pro_rodice) z formuláře', () => {
+  const zaklad = { kategorie_id: '00000000-0000-4000-8000-000000000001', nazev: 'Školní řád' }
+  const p = (x: unknown) => {
+    const r = parseDokumentMeta({ ...zaklad, pro_rodice: x })
+    assert.ok(r.ok)
+    return r.ok && r.data.pro_rodice
+  }
+  assert.equal(p(true), true)
+  assert.equal(p('on'), true)
+  assert.equal(p(false), false)
+  assert.equal(p(undefined), false)
+  assert.equal(p('ano'), false)
+})

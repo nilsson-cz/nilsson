@@ -11,6 +11,7 @@ import { after } from 'next/server'
 import { createSupabaseAdmin } from '@/lib/supabase-server'
 import { generateKod } from '@/lib/overeni-kod'
 import { reditel } from '@/lib/pravidla/auth'
+import { detiRodicu } from '@/lib/pravidla/rodice'
 import { dalsiCislo } from '@/lib/pravidla/cislovani'
 import { kodObsazen } from '@/lib/pravidla/overeni'
 import { pripomenoutNepotvrzenym, upozornitIhned, upozornitZruseni } from '@/lib/pravidla/upozorneni-odeslani'
@@ -391,6 +392,55 @@ export async function zapisPapirove(verzeId: string, vstup: PapiroveVstup): Prom
   }
   obnov(v.dokument_id, v.id)
   revalidatePath('/dashboard/pravidla/sprava/prehled')
+  return { ok: true, data: { zapsano, preskoceno } }
+}
+
+export type PapiroveRodiceVstup = { guardianIds: string[]; jmeno?: string; datum: string; poznamka?: string }
+
+/**
+ * R-2: papírové potvrzení zákonných zástupců (podepsaná listina) — vybraní
+ * rodiče, nebo jedna osoba mimo Nilsson. Ukládá snímek dětí (O-R-2).
+ */
+export async function zapisPapiroveRodic(
+  verzeId: string,
+  vstup: PapiroveRodiceVstup,
+): Promise<Vysledek<{ zapsano: number; preskoceno: number }>> {
+  const ja = await reditel()
+  if (!ja) return NENI_REDITEL
+  if (!jeUuid(verzeId)) return { ok: false, error: 'Neplatná verze.' }
+  if (!jeDatum(vstup.datum)) return { ok: false, error: 'Zadejte datum seznámení.' }
+  if (vstup.datum > dnesPraha()) return { ok: false, error: 'Datum seznámení nemůže být v budoucnosti.' }
+  const jmeno = vstup.jmeno?.trim().slice(0, 200) ?? ''
+  const ids = [...new Set(vstup.guardianIds)].filter(jeUuid)
+  if (!ids.length && !jmeno) return { ok: false, error: 'Vyberte zákonné zástupce nebo vyplňte jméno.' }
+
+  const { data: v } = await ja.supabase.from('pravidla_verze').select('id, dokument_id').eq('id', verzeId).maybeSingle()
+  if (!v) return { ok: false, error: 'Verze neexistuje.' }
+  const { data: d } = await ja.supabase.from('pravidla_dokument').select('pro_rodice').eq('id', v.dokument_id).maybeSingle()
+  if (!d?.pro_rodice) return { ok: false, error: 'Dokument není určen rodičům.' }
+
+  const admin = createSupabaseAdmin()
+  const deti = ids.length ? await detiRodicu(admin, ids) : new Map()
+  const spolecne = {
+    verze_id: v.id,
+    zpusob: 'papirove',
+    potvrzeno_at: new Date(`${vstup.datum}T11:00:00Z`).toISOString(),
+    zapsal_staff_id: ja.staffId,
+    poznamka: vstup.poznamka?.trim().slice(0, 1000) || null,
+  }
+  const radky = ids.length
+    ? ids.map((guardian_id) => ({ guardian_id, jmeno_rucne: null, deti: deti.get(guardian_id) ?? [] }))
+    : [{ guardian_id: null, jmeno_rucne: jmeno, deti: null }]
+  let zapsano = 0
+  let preskoceno = 0
+  for (const r of radky) {
+    const { error } = await admin.from('pravidla_potvrzeni_zz').insert({ ...spolecne, ...r })
+    if (!error) zapsano++
+    else if (error.code === '23505') preskoceno++
+    else return { ok: false, error: `Zápis selhal po ${zapsano} záznamech: ${error.message}` }
+  }
+  obnov(v.dokument_id, v.id)
+  revalidatePath('/portal', 'layout')
   return { ok: true, data: { zapsano, preskoceno } }
 }
 

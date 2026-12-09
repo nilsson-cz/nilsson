@@ -80,6 +80,9 @@ export default async function PrehledPage({
           <a href={`/api/pravidla/prehled/csv${q}`} className="rounded-lg border border-teal-600 px-3 py-1.5 text-sm font-medium text-teal-700 hover:bg-teal-50 dark:text-teal-400">
             CSV
           </a>
+          <a href="/api/pravidla/prehled/csv-rodice" className="rounded-lg border border-teal-600 px-3 py-1.5 text-sm font-medium text-teal-700 hover:bg-teal-50 dark:text-teal-400">
+            CSV rodičů
+          </a>
           <a href={`/api/pravidla/prehled/pdf${q}`} className="rounded-lg bg-teal-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-700">
             PDF
           </a>

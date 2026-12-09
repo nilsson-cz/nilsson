@@ -75,7 +75,24 @@ export type ZaznamData = {
   radky: ZaznamRadek[]
   /** F3: aktuální znění kontrolních otázek hlavní verze (příloha Záznamu); prázdné = bez kvízu. */
   otazky: { text: string; moznosti: string[]; spravna: number }[]
+  /** R-2: potvrzení zákonných zástupců; null = dokument není pro rodiče. */
+  rodice: ZaznamRodic[] | null
 }
+
+export type ZaznamRodic = {
+  jmeno: string
+  /** Snímek dětí v době potvrzení: „Příjmení Jméno (třída)“. */
+  deti: string
+  potvrzeno_at: string
+  verze: string
+  zpusob: 'aplikace' | 'papirove'
+  /** Rodič už nemá dítě, které by školu navštěvovalo. */
+  odesel: boolean
+  /** Ručně zapsaná osoba mimo Nilsson. */
+  rucne: boolean
+}
+
+const sloupceZz = { jmeno: '25%', deti: '35%', kdy: '17%', verze: '8%', zpusob: '15%' }
 
 const sloupce = { jmeno: '27%', funkce: '17%', kdy: '17%', verze: '8%', cyklus: '14%', zpusob: '17%' }
 
@@ -84,7 +101,7 @@ function ZaznamDoc({ d }: { d: ZaznamData }) {
     <Document title={`Záznam o seznámení — ${d.dokument}`} author={SKOLA}>
       <Page size="A4" style={s.page}>
         <Text style={s.skola}>{SKOLA}</Text>
-        <Text style={s.nadpis}>Záznam o seznámení zaměstnanců</Text>
+        <Text style={s.nadpis}>{d.rodice ? 'Záznam o seznámení zaměstnanců a zákonných zástupců' : 'Záznam o seznámení zaměstnanců'}</Text>
         <Text style={s.podnadpis}>
           {d.dokument} — verze {d.verze}, platná od {datumCz(d.platnostOd)}
           {d.cj ? `, č. j. ${d.cj}` : ''}
@@ -132,6 +149,42 @@ function ZaznamDoc({ d }: { d: ZaznamData }) {
             ? ' Kvíz = před potvrzením správně odpověděl(a) na všechny kontrolní otázky; znění otázek, na které kdo odpovídal, je uloženo u každého potvrzení.'
             : ''}
         </Text>
+        {d.rodice && (
+          <View style={{ marginTop: 16 }}>
+            <Text style={{ fontSize: 11, color: TEAL, marginBottom: 2 }}>Zákonní zástupci</Text>
+            <Text style={{ fontSize: 8.5, color: SEDA, marginBottom: 6 }}>
+              Počet záznamů: {d.rodice.length} · elektronicky = potvrzeno po přihlášení do rodičovského portálu a přečtení dokumentu;
+              děti a třídy jsou uvedeny ke dni potvrzení.
+            </Text>
+            <View style={s.tab}>
+              <View style={s.hlavicka} fixed>
+                <Text style={{ width: sloupceZz.jmeno }}>Zákonný zástupce</Text>
+                <Text style={{ width: sloupceZz.deti }}>Děti (třída)</Text>
+                <Text style={{ width: sloupceZz.kdy }}>Seznámen(a)</Text>
+                <Text style={{ width: sloupceZz.verze }}>Verze</Text>
+                <Text style={{ width: sloupceZz.zpusob }}>Způsob</Text>
+              </View>
+              {d.rodice.map((r, i) => (
+                <View key={i} style={s.radek} wrap={false}>
+                  <Text style={{ width: sloupceZz.jmeno }}>
+                    {r.jmeno}
+                    {r.odesel ? <Text style={{ color: SEDA, fontSize: 7.5 }}> (dítě již školu nenavštěvuje)</Text> : null}
+                    {r.rucne ? <Text style={{ color: SEDA, fontSize: 7.5 }}> (mimo Nilsson)</Text> : null}
+                  </Text>
+                  <Text style={{ width: sloupceZz.deti }}>{r.deti || '—'}</Text>
+                  <Text style={{ width: sloupceZz.kdy }}>{casCz(r.potvrzeno_at, r.zpusob === 'papirove')}</Text>
+                  <Text style={{ width: sloupceZz.verze }}>{r.verze}</Text>
+                  <Text style={{ width: sloupceZz.zpusob }}>{r.zpusob === 'papirove' ? 'papírově' : 'elektronicky'}</Text>
+                </View>
+              ))}
+              {d.rodice.length === 0 && (
+                <View style={s.radek}>
+                  <Text style={{ color: SEDA }}>Zatím se žádný zákonný zástupce neseznámil.</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        )}
         {d.otazky.length > 0 && (
           <View style={{ marginTop: 12 }} wrap={false}>
             <Text style={{ fontSize: 10, marginBottom: 4 }}>Příloha: kontrolní otázky (aktuální znění)</Text>

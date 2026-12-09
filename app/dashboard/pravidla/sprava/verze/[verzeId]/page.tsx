@@ -15,6 +15,7 @@ import { VerzeForm } from '../../_components/VerzeForm'
 import { PripomenoutTlacitko, SmazatVerziTlacitko, ZverejneniTlacitko } from '../../_components/VerzeAkce'
 import { PapiroveForm } from '../../_components/PapiroveForm'
 import { KvizEditor } from '../../_components/KvizEditor'
+import { RodiceSekce } from '../../_components/RodiceSekce'
 import type { Otazka, ZdrojOtazky } from '@/lib/pravidla/kviz'
 
 export const metadata = { title: 'Verze — Pravidla a postupy | Nilsson' }
@@ -56,7 +57,7 @@ export default async function VerzePage({ params }: { params: Promise<{ verzeId:
   if (!v) notFound()
 
   const [{ data: d }, { data: sourozenci }, { data: potvrzeni }, { data: stavRadky }, { data: lide }, { data: logRadky }] = await Promise.all([
-    ja.supabase.from('pravidla_dokument').select('id, nazev, zruseno_k').eq('id', v.dokument_id).maybeSingle(),
+    ja.supabase.from('pravidla_dokument').select('id, nazev, zruseno_k, pro_rodice').eq('id', v.dokument_id).maybeSingle(),
     ja.supabase.from('pravidla_verze').select('id, major, minor, platnost_od').eq('dokument_id', v.dokument_id),
     ja.supabase
       .from('pravidla_potvrzeni')
@@ -283,6 +284,10 @@ export default async function VerzePage({ params }: { params: Promise<{ verzeId:
         </p>
         <PapiroveForm verzeId={v.id} lide={lidePapir} dnes={dnes} />
       </section>
+
+      {d.pro_rodice && (
+        <RodiceSekce supabase={ja.supabase} dokumentId={d.id} verzeId={v.id} major={v.major} verzeRady={verzeRady} dnes={dnes} />
+      )}
 
       {!v.zamceno_at && (
         <section className={`${karta} space-y-3`}>

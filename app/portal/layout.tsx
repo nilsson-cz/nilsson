@@ -61,6 +61,17 @@ export default async function PortalLayout({
     .from('staff').select('id, employment_end').eq('user_id', user.id).maybeSingle()
   const jeZamestnanec = !!staffSelf && jeAktivniZamestnanec(staffSelf.employment_end)
 
+  // Školní řád (Pravidla a postupy pro rodiče): položka jen když je co číst,
+  // odznak = kolik dokumentů čeká na potvrzení. Chyba RPC = položku skrýt.
+  let skolniRad = { zobrazit: false, ceka: 0 }
+  try {
+    const { data: rad, error: radErr } = await supabase.rpc('pravidla_stav_zz', { p_guardian_id: guardian.id })
+    if (!radErr && rad?.length)
+      skolniRad = { zobrazit: true, ceka: rad.filter((r) => r.stav !== 'potvrzeno').length }
+  } catch {
+    // migrace 201 ještě neběžela
+  }
+
   const fullName = `${guardian.last_name} ${guardian.first_name}`
   const initials = `${guardian.last_name[0] ?? ''}${guardian.first_name[0] ?? ''}`
 
@@ -76,6 +87,7 @@ export default async function PortalLayout({
         initials={initials}
         className="hidden sm:flex"
         prepnoutDoSkoly={jeZamestnanec}
+        skolniRad={skolniRad}
       />
 
       {/* ── Hlavní oblast ─────────────────────────────────────────────────  */}
@@ -115,7 +127,7 @@ export default async function PortalLayout({
       </div>
 
       {/* Bottom nav — pouze mobile */}
-      <PortalBottomNav />
+      <PortalBottomNav skolniRad={skolniRad} />
     </div>
   )
 }

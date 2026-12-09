@@ -60,6 +60,17 @@ const MAIN_NAV_ITEMS = [
   },
 ]
 
+const SKOLNI_RAD = {
+  href: '/portal/skolni-rad',
+  label: 'Školní řád',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5">
+        <path strokeLinecap="round" strokeLinejoin="round"
+          d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+      </svg>
+    ),
+}
+
 const MORE_NAV_ITEMS = [
   {
     href: '/portal/ze-zivota-skoly',
@@ -165,7 +176,9 @@ const MORE_NAV_ITEMS = [
   },
 ]
 
-export function PortalBottomNav() {
+export function PortalBottomNav({ skolniRad }: { skolniRad?: { zobrazit: boolean; ceka: number } } = {}) {
+  const ceka = skolniRad?.ceka ?? 0
+  const dalsi = skolniRad?.zobrazit ? [SKOLNI_RAD, ...MORE_NAV_ITEMS] : MORE_NAV_ITEMS
   const pathname = usePathname()
   const [moreOpen, setMoreOpen] = useState(false)
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -193,7 +206,7 @@ export function PortalBottomNav() {
   }
 
   // Ikona „Více" je aktivní, pokud je aktuální stránka v MORE_NAV_ITEMS
-  const moreIsActive = MORE_NAV_ITEMS.some(i => pathname.startsWith(i.href))
+  const moreIsActive = dalsi.some(i => pathname.startsWith(i.href))
 
   return (
     <>
@@ -213,7 +226,7 @@ export function PortalBottomNav() {
                 Další sekce
               </p>
             </div>
-            {MORE_NAV_ITEMS.map((item) => {
+            {dalsi.map((item) => {
               const active = isActive(item.href)
               return (
                 <Link
@@ -230,6 +243,11 @@ export function PortalBottomNav() {
                 >
                   <span className="shrink-0">{item.icon}</span>
                   <span className="text-sm font-medium">{item.label}</span>
+                  {item.href === SKOLNI_RAD.href && ceka > 0 && (
+                    <span className="ml-auto rounded-full bg-orange-500 px-1.5 text-[11px] font-semibold leading-5 text-white">
+                      {ceka}
+                    </span>
+                  )}
                   {active && (
                     <span className="ml-auto w-1.5 h-1.5 rounded-full bg-(--portal-accent)" />
                   )}
@@ -283,10 +301,15 @@ export function PortalBottomNav() {
             aria-expanded={moreOpen}
             aria-label="Další sekce"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5">
-              <path strokeLinecap="round" strokeLinejoin="round"
-                d="M3.75 9h16.5m-16.5 6.75h16.5" />
-            </svg>
+            <span className="relative">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-5 h-5">
+                <path strokeLinecap="round" strokeLinejoin="round"
+                  d="M3.75 9h16.5m-16.5 6.75h16.5" />
+              </svg>
+              {ceka > 0 && (
+                <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-orange-500" aria-label="Školní řád čeká na potvrzení" />
+              )}
+            </span>
             Více
           </button>
         </div>

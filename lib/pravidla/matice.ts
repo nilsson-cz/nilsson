@@ -146,7 +146,7 @@ export function popisFiltru(m: Matice): string | null {
   return casti.length ? casti.join(', ') : null
 }
 
-const csvBunka = (s: string) => (/[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s)
+export const csvBunka = (s: string) => (/[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s)
 
 /** CSV pro Excel: středník, BOM, jeden řádek = zaměstnanec × dokument (dobře se filtruje). */
 export function maticeCsv(m: Matice): string {

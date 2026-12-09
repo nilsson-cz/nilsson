@@ -14,7 +14,7 @@ interface NavItem {
   href: string
   label: string
   icon: React.ReactNode
-  badgeKey?: string // budoucí: počet nezaplacených / nepřečtených
+  badgeKey?: string // klíč do props `odznaky` (oranžové číslo)
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -153,6 +153,17 @@ const NAV_ITEMS: NavItem[] = [
     ),
   },
   {
+    href: '/portal/skolni-rad',
+    label: 'Školní řád',
+    badgeKey: 'skolni-rad',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="w-[18px] h-[18px]">
+        <path strokeLinecap="round" strokeLinejoin="round"
+          d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+      </svg>
+    ),
+  },
+  {
     href: '/portal/potvrzeni',
     label: 'Potvrzení o studiu',
     icon: (
@@ -176,9 +187,11 @@ interface PortalSidebarProps {
   className?: string
   /** Uživatel je zároveň zaměstnanec školy → odkaz pro přepnutí do dashboardu. */
   prepnoutDoSkoly?: boolean
+  /** Školní řád (Pravidla a postupy pro rodiče): zobrazit položku + kolik čeká na potvrzení. */
+  skolniRad?: { zobrazit: boolean; ceka: number }
 }
 
-export function PortalSidebar({ fullName, initials, className = '', prepnoutDoSkoly = false }: PortalSidebarProps) {
+export function PortalSidebar({ fullName, initials, className = '', prepnoutDoSkoly = false, skolniRad }: PortalSidebarProps) {
   const pathname = usePathname()
 
   // Aktivní položka: přesná shoda pro /portal (dashboard), prefix pro ostatní
@@ -187,9 +200,11 @@ export function PortalSidebar({ fullName, initials, className = '', prepnoutDoSk
     return pathname.startsWith(href)
   }
 
-  const overviewHrefs = ['/portal', '/portal/platby', '/portal/zpravy', '/portal/ze-zivota-skoly']
-  const overviewItems = NAV_ITEMS.filter(i => overviewHrefs.includes(i.href))
-  const childItems = NAV_ITEMS.filter(i => !overviewHrefs.includes(i.href))
+  const overviewHrefs = ['/portal', '/portal/platby', '/portal/zpravy', '/portal/ze-zivota-skoly', '/portal/skolni-rad']
+  const viditelne = NAV_ITEMS.filter(i => i.href !== '/portal/skolni-rad' || skolniRad?.zobrazit)
+  const overviewItems = viditelne.filter(i => overviewHrefs.includes(i.href))
+  const childItems = viditelne.filter(i => !overviewHrefs.includes(i.href))
+  const odznaky: Record<string, number> = { 'skolni-rad': skolniRad?.ceka ?? 0 }
 
   return (
     <aside className={`
@@ -217,7 +232,7 @@ export function PortalSidebar({ fullName, initials, className = '', prepnoutDoSk
           Přehled
         </p>
         {overviewItems.map((item) => (
-          <NavItem key={item.href} item={item} active={isActive(item.href)} />
+          <NavItem key={item.href} item={item} active={isActive(item.href)} odznak={item.badgeKey ? odznaky[item.badgeKey] : 0} />
         ))}
       </div>
 
@@ -277,7 +292,7 @@ export function PortalSidebar({ fullName, initials, className = '', prepnoutDoSk
   )
 }
 
-function NavItem({ item, active }: { item: NavItem; active: boolean }) {
+function NavItem({ item, active, odznak = 0 }: { item: NavItem; active: boolean; odznak?: number }) {
   return (
     <Link
       href={item.href}
@@ -291,6 +306,14 @@ function NavItem({ item, active }: { item: NavItem; active: boolean }) {
     >
       <span className="shrink-0 opacity-80">{item.icon}</span>
       <span className="truncate">{item.label}</span>
+      {odznak > 0 && (
+        <span
+          className="ml-auto rounded-full bg-orange-500 px-1.5 text-[11px] font-semibold leading-5 text-white"
+          aria-label={`${odznak} k potvrzení`}
+        >
+          {odznak}
+        </span>
+      )}
     </Link>
   )
 }

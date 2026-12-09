@@ -19,6 +19,8 @@ export function CteniAPotvrzeni({
   potvrzeno,
   potvrditLze,
   kviz = null,
+  potvrditAkce,
+  textTlacitka = 'Seznámil(a) jsem se s dokumentem a rozumím mu',
 }: {
   verzeId: string
   pdfUrl: string
@@ -29,6 +31,9 @@ export function CteniAPotvrzeni({
   potvrditLze: boolean
   /** Kontrolní otázky bez správných odpovědí + otisk sady; null = bez kvízu. */
   kviz?: { otazky: OtazkaVerejna[]; otisk: string } | null
+  /** Jiná akce potvrzení (portál rodičů); výchozí = potvrzení zaměstnance. Bez kvízu. */
+  potvrditAkce?: (verzeId: string, bezScrollu: boolean) => Promise<{ ok: true } | { ok: false; error: string }>
+  textTlacitka?: string
 }) {
   const router = useRouter()
   const [doscrolovano, setDoscrolovano] = useState(false)
@@ -69,11 +74,13 @@ export function CteniAPotvrzeni({
   function odeslat() {
     setChyba(null)
     start(async () => {
-      const r = await potvrdit(
-        verzeId,
-        !doscrolovano,
-        kviz ? { odpovedi: odpovedi as number[], otisk: kviz.otisk, pokusu: Math.max(1, pokusu) } : undefined,
-      )
+      const r = potvrditAkce
+        ? await potvrditAkce(verzeId, !doscrolovano)
+        : await potvrdit(
+            verzeId,
+            !doscrolovano,
+            kviz ? { odpovedi: odpovedi as number[], otisk: kviz.otisk, pokusu: Math.max(1, pokusu) } : undefined,
+          )
       if (r.ok) router.refresh()
       else setChyba(r.error)
     })
@@ -102,7 +109,7 @@ export function CteniAPotvrzeni({
           onClick={odeslat}
           className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {pracuji ? 'Ukládám…' : 'Seznámil(a) jsem se s dokumentem a rozumím mu'}
+          {pracuji ? 'Ukládám…' : textTlacitka}
         </button>
         {!odemceno && (
           <span className="text-xs text-gray-500">

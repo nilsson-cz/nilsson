@@ -37,6 +37,8 @@ export type DokumentMeta = {
   popis: string | null
   interval_preskoleni_mesice: number | null
   datum_revize: string | null
+  /** Zákonní zástupci potvrzují v portálu (záložka Školní řád). */
+  pro_rodice: boolean
 }
 
 type Vysledek<T> = { ok: true; data: T } | { ok: false; error: string }
@@ -117,6 +119,7 @@ export function parseDokumentMeta(raw: Record<string, unknown>): Vysledek<Dokume
       popis: text(raw.popis, 2000),
       interval_preskoleni_mesice: interval,
       datum_revize: revize,
+      pro_rodice: raw.pro_rodice === true || raw.pro_rodice === 'on' || raw.pro_rodice === 'true',
     },
   }
 }

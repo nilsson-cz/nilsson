@@ -13,6 +13,7 @@ export type DokumentHodnoty = {
   popis: string
   interval_preskoleni_mesice: string
   datum_revize: string
+  pro_rodice: boolean
 }
 
 export function DokumentForm({
@@ -28,7 +29,7 @@ export function DokumentForm({
   const [h, setH] = useState(vychozi)
   const [ulozeno, setUlozeno] = useState(false)
   const { chyba, pracuji, spustit } = useAkce()
-  const nastav = (k: keyof DokumentHodnoty) => (e: { target: { value: string } }) => {
+  const nastav = (k: Exclude<keyof DokumentHodnoty, 'pro_rodice'>) => (e: { target: { value: string } }) => {
     setUlozeno(false)
     setH((x) => ({ ...x, [k]: e.target.value }))
   }
@@ -88,6 +89,24 @@ export function DokumentForm({
           <span className="font-normal text-gray-400">Nahrání nové verze ji posune na rok od účinnosti.</span>
         </label>
       </div>
+      <label className="flex items-start gap-2 text-sm text-gray-700 dark:text-stone-300">
+        <input
+          type="checkbox"
+          className="mt-0.5 accent-teal-600"
+          checked={h.pro_rodice}
+          onChange={(e) => {
+            setUlozeno(false)
+            setH((x) => ({ ...x, pro_rodice: e.target.checked }))
+          }}
+        />
+        <span>
+          <span className="font-medium">Seznámit rodiče</span>
+          <span className="block text-gray-500">
+            Zákonní zástupci potvrdí seznámení s hlavní verzí v portálu (záložka Školní řád), lhůta 30 dní. Bez e-mailů a bez
+            kontrolních otázek.
+          </span>
+        </span>
+      </label>
       <div className="flex items-center gap-3">
         <button type="submit" className={tlacitko} disabled={pracuji}>
           {pracuji ? 'Ukládám…' : id ? 'Uložit změny' : 'Založit dokument'}

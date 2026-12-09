@@ -137,6 +137,7 @@ export default async function DokumentPage({ params }: { params: Promise<{ dokum
             popis: d.popis ?? '',
             interval_preskoleni_mesice: d.interval_preskoleni_mesice ? String(d.interval_preskoleni_mesice) : '',
             datum_revize: d.datum_revize ?? '',
+            pro_rodice: d.pro_rodice,
           }}
         />
         {!d.zruseno_k && (

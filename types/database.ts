@@ -5767,6 +5767,7 @@ export type Database = {
           kategorie_id: string
           nazev: string
           popis: string | null
+          pro_rodice: boolean
           updated_at: string
           zruseno_k: string | null
           zruseno_poznamka: string | null
@@ -5781,6 +5782,7 @@ export type Database = {
           kategorie_id: string
           nazev: string
           popis?: string | null
+          pro_rodice?: boolean
           updated_at?: string
           zruseno_k?: string | null
           zruseno_poznamka?: string | null
@@ -5794,6 +5796,7 @@ export type Database = {
           kategorie_id?: string
           nazev?: string
           popis?: string | null
+          pro_rodice?: boolean
           updated_at?: string
           zruseno_k?: string | null
           zruseno_poznamka?: string | null
@@ -6067,6 +6070,55 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      pravidla_potvrzeni_zz: {
+        Row: {
+          bez_scrollu: boolean
+          created_at: string
+          deti: Json | null
+          guardian_id: string | null
+          id: string
+          ip: unknown
+          jmeno_rucne: string | null
+          potvrzeno_at: string
+          poznamka: string | null
+          user_agent: string | null
+          verze_id: string
+          zapsal_staff_id: string | null
+          zpusob: string
+        }
+        ComputedFields: never
+        Insert: {
+          bez_scrollu?: boolean
+          created_at?: string
+          deti?: Json | null
+          guardian_id?: string | null
+          id?: string
+          ip?: unknown
+          jmeno_rucne?: string | null
+          potvrzeno_at?: string
+          poznamka?: string | null
+          user_agent?: string | null
+          verze_id: string
+          zapsal_staff_id?: string | null
+          zpusob: string
+        }
+        Update: {
+          bez_scrollu?: boolean
+          created_at?: string
+          deti?: Json | null
+          guardian_id?: string | null
+          id?: string
+          ip?: unknown
+          jmeno_rucne?: string | null
+          potvrzeno_at?: string
+          poznamka?: string | null
+          user_agent?: string | null
+          verze_id?: string
+          zapsal_staff_id?: string | null
+          zpusob?: string
+        }
+        Relationships: []
       }
       pravidla_verze: {
         Row: {
@@ -11076,6 +11128,22 @@ export type Database = {
           potvrzeno_at: string
           potvrzeno_verze: string
           staff_id: string
+          stav: string
+          verze_id: string
+        }[]
+      }
+      pravidla_stav_zz: {
+        Args: { p_guardian_id?: string }
+        Returns: {
+          dokument_id: string
+          guardian_id: string
+          lhuta_do: string
+          ma_portal: boolean
+          major: number
+          minor: number
+          potvrzeni_id: string
+          potvrzeno_at: string
+          potvrzeno_verze: string
           stav: string
           verze_id: string
         }[]

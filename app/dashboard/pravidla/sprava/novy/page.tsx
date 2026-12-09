@@ -24,7 +24,7 @@ export default async function NovyDokumentPage() {
         <DokumentForm
           id={null}
           kategorie={kategorie ?? []}
-          vychozi={{ kategorie_id: '', nazev: '', popis: '', interval_preskoleni_mesice: '', datum_revize: '' }}
+          vychozi={{ kategorie_id: '', nazev: '', popis: '', interval_preskoleni_mesice: '', datum_revize: '', pro_rodice: false }}
         />
       </div>
     </div>

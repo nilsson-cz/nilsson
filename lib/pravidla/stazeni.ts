@@ -8,7 +8,8 @@ import { NextResponse } from 'next/server'
 import { createSupabaseAdmin } from '@/lib/supabase-server'
 import { formatVerze } from './cislovani'
 import { dnesPraha } from '@/lib/role'
-import { pripojZaznam, type ZaznamData, type ZaznamRadek } from './pdf'
+import { pripojZaznam, type ZaznamData, type ZaznamRadek, type ZaznamRodic } from './pdf'
+import { detiRodicu } from './rodice'
 import { otazkyRady } from './kviz-data'
 import { BUCKET, VEREJNA_ADRESA, ensureRazitkovana, nazevSouboru, signedUrl, stahni } from './storage'
 import { ROLE_LABEL } from './vstup'
@@ -43,7 +44,7 @@ export async function dataZaznamu(admin: Admin, verzeId: string): Promise<Zaznam
     .maybeSingle()
   if (!v) return null
   const [{ data: d }, { data: rada }] = await Promise.all([
-    admin.from('pravidla_dokument').select('nazev').eq('id', v.dokument_id).maybeSingle(),
+    admin.from('pravidla_dokument').select('nazev, pro_rodice').eq('id', v.dokument_id).maybeSingle(),
     admin.from('pravidla_verze').select('id, major, minor').eq('dokument_id', v.dokument_id).eq('major', v.major),
   ])
   const verzePodleId = new Map((rada ?? []).map((x) => [x.id, formatVerze(x)]))
@@ -75,6 +76,8 @@ export async function dataZaznamu(admin: Admin, verzeId: string): Promise<Zaznam
   // Všechna seznámení s hlavní verzí včetně přeškolení (D18): jméno, pak čas.
   radky.sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs') || a.potvrzeno_at.localeCompare(b.potvrzeno_at))
 
+  const rodice = await rodiceZaznamu(admin, [...verzePodleId.keys()], verzePodleId, d?.pro_rodice ?? false)
+
   return {
     dokument: d?.nazev ?? 'Dokument',
     verze: formatVerze(v),
@@ -83,7 +86,45 @@ export async function dataZaznamu(admin: Admin, verzeId: string): Promise<Zaznam
     stavK: new Date().toISOString(),
     radky,
     otazky: otazky.map((o) => ({ text: o.text, moznosti: o.moznosti, spravna: o.spravna })),
+    rodice,
   }
+}
+
+/**
+ * R-2: oddíl Zákonní zástupci (TRD rodiče §4.3). U dokumentu, který už není
+ * pro rodiče, ale potvrzení má, se oddíl také vypíše (potvrzení zůstávají).
+ */
+async function rodiceZaznamu(
+  admin: Admin,
+  verzeIds: string[],
+  verzePodleId: Map<string, string>,
+  proRodice: boolean,
+): Promise<ZaznamRodic[] | null> {
+  const { data: pot } = await admin
+    .from('pravidla_potvrzeni_zz')
+    .select('verze_id, guardian_id, jmeno_rucne, deti, potvrzeno_at, zpusob')
+    .in('verze_id', verzeIds)
+  if (!proRodice && !pot?.length) return null
+  const gIds = [...new Set((pot ?? []).map((p) => p.guardian_id).filter((x): x is string => !!x))]
+  const [{ data: lide }, aktualniDeti] = await Promise.all([
+    gIds.length ? admin.from('guardians').select('id, first_name, last_name').in('id', gIds) : Promise.resolve({ data: [] }),
+    detiRodicu(admin, gIds),
+  ])
+  const jmena = new Map((lide ?? []).map((g) => [g.id, `${g.last_name} ${g.first_name}`]))
+  const rodice: ZaznamRodic[] = (pot ?? []).map((p) => {
+    const deti = Array.isArray(p.deti) ? (p.deti as { jmeno?: string; trida?: string }[]) : []
+    return {
+      jmeno: p.guardian_id ? (jmena.get(p.guardian_id) ?? '—') : (p.jmeno_rucne ?? '—'),
+      deti: deti.map((x) => `${x.jmeno ?? ''}${x.trida ? ` (${x.trida})` : ''}`).join(', '),
+      potvrzeno_at: p.potvrzeno_at,
+      verze: verzePodleId.get(p.verze_id) ?? '',
+      zpusob: p.zpusob === 'papirove' ? 'papirove' : 'aplikace',
+      odesel: !!p.guardian_id && !aktualniDeti.has(p.guardian_id),
+      rucne: !p.guardian_id,
+    }
+  })
+  rodice.sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs') || a.potvrzeno_at.localeCompare(b.potvrzeno_at))
+  return rodice
 }
 
 /** Razítkovaná kopie + Záznam o seznámení → Storage → 302 (jen ředitel, řeší volající). */
