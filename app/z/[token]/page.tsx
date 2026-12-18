@@ -7,6 +7,7 @@ import type { Metadata } from 'next'
 import { createSupabaseAdmin } from '@/lib/supabase-server'
 import { findByToken } from '@/lib/mikrozpravy/recipient'
 import { getMessageGroupIds, listGroups } from '@/lib/mikrozpravy/data'
+import { targetNames } from '@/lib/mikrozpravy/team'
 import { formatPragueTime } from '@/lib/mikrozpravy/quiet-hours'
 import { OpenBeacon } from './OpenBeacon'
 import { AckButton } from './AckButton'
@@ -60,7 +61,8 @@ export default async function MicroMessagePage({ params }: { params: Promise<{ t
     admin.from('micro_events').select('occurred_at').eq('recipient_id', recipient.id).eq('kind', 'acked').maybeSingle(),
   ])
   const groups = await listGroups(admin, m.school_year)
-  const groupLabel = m.only_author ? 'testovací zpráva' : groups.filter(g => groupIds.includes(g.id)).map(g => g.name).join(' + ')
+  const groupLabel = m.only_author ? 'testovací zpráva' : targetNames(m, groups, groupIds)
+  const isStaff = !!recipient.staff_id
 
   const studentIds = (kids ?? []).map(k => k.student_id)
   const { data: students } = studentIds.length
@@ -91,8 +93,8 @@ export default async function MicroMessagePage({ params }: { params: Promise<{ t
     const voterRecipients = [...new Set([...current.values()].map(v => v.recipient_id))]
     const { data: voterRows } = voterRecipients.length
       ? await admin.from('micro_recipients').select('id, guardian_id').in('id', voterRecipients)
-      : { data: [] as { id: string; guardian_id: string }[] }
-    const gIds = (voterRows ?? []).map(r => r.guardian_id)
+      : { data: [] as { id: string; guardian_id: string | null }[] }
+    const gIds = (voterRows ?? []).map(r => r.guardian_id).filter((g): g is string => !!g)
     const { data: gNames } = gIds.length
       ? await admin.from('guardians').select('id, first_name').in('id', gIds)
       : { data: [] as { id: string; first_name: string }[] }
@@ -178,7 +180,9 @@ export default async function MicroMessagePage({ params }: { params: Promise<{ t
 
       <p className="px-1 text-xs text-(--portal-text-subtle)">
         {process.env.MICRO_SCHOOL_PHONE ? `V naléhavém případě volejte ${process.env.MICRO_SCHOOL_PHONE}. ` : ''}
-        Upozornění do telefonu si zapnete v <a href="/portal" className="underline">rodičovském portálu</a>.
+        {isStaff
+          ? <>Upozornění do telefonu si zapnete v <a href="/dashboard/upozorneni" className="underline">Nilssonu</a>.</>
+          : <>Upozornění do telefonu si zapnete v <a href="/portal" className="underline">rodičovském portálu</a>.</>}
       </p>
     </Shell>
   )

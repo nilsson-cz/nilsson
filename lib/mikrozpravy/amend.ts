@@ -2,10 +2,12 @@ import 'server-only'
 import * as React from 'react'
 import { Resend } from 'resend'
 import { MicroMessageEmail } from '@/emails/MicroMessageEmail'
-import { sendPush, isPushConfigured } from '@/lib/push/web-push'
+import { sendPush, isPushConfigured, type PushPayload } from '@/lib/push/web-push'
+import { sendPushToUsers } from '@/lib/push/send-to-users'
 import { type Admin, type MicroMessage, type StaffIdentity, getMessageGroupIds, listGroups, logAction } from './data'
 import { decryptToken } from './token-crypto'
 import { publicBaseUrl } from './env'
+import { targetNames } from './team'
 
 // lib/mikrozpravy/amend.ts
 // Oprava a stažení ODESLANÉ mikrozprávy (PRD §3.1 C, TRD F1-4).
@@ -51,7 +53,7 @@ export async function retractMessage(
 
 async function notifyRecipients(admin: Admin, m: MicroMessage, kind: 'fix' | 'retract'): Promise<{ pushes: number; emails: number }> {
   const { data: recips } = await admin.from('micro_recipients')
-    .select('id, guardian_id, token_enc, email_at_send').eq('message_id', m.id)
+    .select('id, guardian_id, staff_id, token_enc, email_at_send').eq('message_id', m.id)
   if (!recips?.length) return { pushes: 0, emails: 0 }
 
   const { data: events } = await admin.from('micro_events').select('recipient_id, kind')
@@ -61,33 +63,48 @@ async function notifyRecipients(admin: Admin, m: MicroMessage, kind: 'fix' | 're
 
   const groupIds = await getMessageGroupIds(admin, m.id)
   const groups = await listGroups(admin, m.school_year)
-  const groupLabel = m.only_author ? 'test' : groups.filter(g => groupIds.includes(g.id)).map(g => g.name).join(' + ')
+  const groupLabel = m.only_author ? 'test' : targetNames(m, groups, groupIds)
   const base = publicBaseUrl()
   const short = m.body.length > 80 ? m.body.slice(0, 79) + '…' : m.body
 
   // ── Push: nahradí původní notifikaci (stejný tag + topic) ──
   let pushes = 0
   const pushTargets = recips.filter(r => gotPush.has(r.id))
-  if (pushTargets.length && isPushConfigured()) {
+  const pushPayload = (token: string | null, fallbackUrl: string): PushPayload => ({
+    v: 1,
+    title: kind === 'fix' ? `✏️ Oprava · ZŠ Vilekula · ${groupLabel}` : `🚫 Zpráva stažena · ZŠ Vilekula`,
+    body: kind === 'fix' ? m.body : `Tato zpráva byla stažena: ${short}`,
+    url: token ? `/z/${token}` : fallbackUrl,
+    tag: `mz-${m.id}`,
+    ...(token ? { token } : {}),
+  })
+  const pushOpts = { urgent: m.urgent, ttlSeconds: 24 * 3600, topic: `mz${m.id.replace(/-/g, '').slice(0, 30)}` }
+  const guardianTargets = pushTargets.filter(r => r.guardian_id)
+  if (guardianTargets.length && isPushConfigured()) {
     const { data: subs } = await admin.from('push_subscriptions')
-      .select('id, guardian_id, endpoint, p256dh, auth').in('guardian_id', pushTargets.map(r => r.guardian_id)).is('revoked_at', null)
-    for (const r of pushTargets) {
+      .select('id, guardian_id, endpoint, p256dh, auth').in('guardian_id', guardianTargets.map(r => r.guardian_id!)).is('revoked_at', null)
+    for (const r of guardianTargets) {
       const token = decryptToken(r.token_enc)
       for (const s of (subs ?? []).filter(x => x.guardian_id === r.guardian_id)) {
-        const res = await sendPush(s, {
-          v: 1,
-          title: kind === 'fix' ? `✏️ Oprava · ZŠ Vilekula · ${groupLabel}` : `🚫 Zpráva stažena · ZŠ Vilekula`,
-          body: kind === 'fix' ? m.body : `Tato zpráva byla stažena: ${short}`,
-          url: token ? `/z/${token}` : '/portal',
-          tag: `mz-${m.id}`,
-          ...(token ? { token } : {}),
-        }, { urgent: m.urgent, ttlSeconds: 24 * 3600, topic: `mz${m.id.replace(/-/g, '').slice(0, 30)}` })
+        const res = await sendPush(s, pushPayload(token, '/portal'), pushOpts)
         if (res.ok) pushes++
         else if (res.gone) {
           const now = new Date().toISOString()
           await admin.from('push_subscriptions').update({ revoked_at: now, revoke_reason: 'gone', updated_at: now }).eq('id', s.id)
         }
       }
+    }
+  }
+  // Tým: push podle účtu zaměstnance (migrace 203/204).
+  const staffTargets = pushTargets.filter(r => r.staff_id)
+  if (staffTargets.length && isPushConfigured()) {
+    const { data: staffRows } = await admin.from('staff').select('id, user_id').in('id', staffTargets.map(r => r.staff_id!))
+    const userOf = new Map((staffRows ?? []).map(x => [x.id, x.user_id]))
+    for (const r of staffTargets) {
+      const userId = userOf.get(r.staff_id!)
+      if (!userId) continue
+      const res = await sendPushToUsers(admin, [userId], pushPayload(decryptToken(r.token_enc), '/dashboard/mikrozpravy'), pushOpts)
+      pushes += res.sent
     }
   }
 
@@ -107,7 +124,8 @@ async function notifyRecipients(admin: Admin, m: MicroMessage, kind: 'fix' | 're
           subject,
           react: React.createElement(MicroMessageEmail, {
             body: kind === 'fix' ? `✏️ Oprava předchozí zprávy:\n${m.body}` : `🚫 Tato zpráva byla stažena — neplatí:\n${m.body}`,
-            groupLabel, url: token ? `${base}/z/${token}` : `${base}/portal`,
+            groupLabel, url: token ? `${base}/z/${token}` : r.staff_id ? `${base}/dashboard/mikrozpravy` : `${base}/portal`,
+            audience: r.staff_id ? 'tym' : 'rodic',
             needsAck: false, urgent: false, linkUrl: kind === 'fix' ? m.link_url : null,
             schoolPhone: process.env.MICRO_SCHOOL_PHONE ?? null,
           }),

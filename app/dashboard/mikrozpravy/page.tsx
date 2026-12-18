@@ -34,7 +34,7 @@ export default async function MikrozpravyArchivPage() {
   if (!me) redirect('/dashboard')
 
   const { data: messages } = await supabase.from('micro_messages')
-    .select('id, body, kind, urgent, status, only_author, author_staff_id, sent_at, created_at, revision')
+    .select('id, body, kind, urgent, status, only_author, to_team, author_staff_id, sent_at, created_at, revision')
     .neq('status', 'draft')
     .order('created_at', { ascending: false })
     .limit(100)
@@ -78,7 +78,7 @@ export default async function MikrozpravyArchivPage() {
                 <th className="px-3 py-2">Komu</th>
                 <th className="px-3 py-2">Autor</th>
                 <th className="px-3 py-2">Stav</th>
-                <th className="px-3 py-2 text-right" title="rodiče: potvrdili / otevřeli / všichni">👍 / 👁️ / ∑</th>
+                <th className="px-3 py-2 text-right" title="příjemci (rodiče i tým): potvrdili / otevřeli / všichni">👍 / 👁️ / ∑</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-stone-800">
@@ -86,7 +86,7 @@ export default async function MikrozpravyArchivPage() {
                 const rs = (recips ?? []).filter(r => r.message_id === m.id)
                 const groupsLabel = m.only_author
                   ? '🧪 test (jen autor)'
-                  : (mg ?? []).filter(r => r.message_id === m.id).map(r => groupName.get(r.group_id) ?? '?').join(', ')
+                  : [...(mg ?? []).filter(r => r.message_id === m.id).map(r => groupName.get(r.group_id) ?? '?'), ...(m.to_team ? ['👥 Tým'] : [])].join(', ')
                 const st = STATUS[m.status] ?? { label: m.status, cls: 'bg-gray-100 text-gray-600' }
                 return (
                   <tr key={m.id} className="align-top hover:bg-gray-50 dark:hover:bg-stone-800/50">

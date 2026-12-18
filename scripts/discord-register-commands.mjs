@@ -40,7 +40,7 @@ const commands = [
     description: 'Rychlá zpráva rodičům (push notifikace / e-mail)',
     dm_permission: false,
     options: [
-      { type: STRING, name: 'skupina', description: 'Komu (třída, oddělení, akce)', autocomplete: true, required: false },
+      { type: STRING, name: 'skupina', description: 'Komu (třída, oddělení, akce, Tým)', autocomplete: true, required: false },
       { type: STRING, name: 'skupina2', description: 'Další skupina', autocomplete: true, required: false },
       { type: BOOLEAN, name: 'potvrzeni', description: 'Rodiče potvrdí „Beru na vědomí" 👍', required: false },
       { type: BOOLEAN, name: 'nalehave', description: '⚡ Naléhavé — i v tichých hodinách, vyžaduje potvrzení', required: false },

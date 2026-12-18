@@ -1,5 +1,6 @@
 // components/mikrozpravy/TeamReportView.tsx
-// Přehled mikrozprávy po dětech (stav doručení, hlas, kdo hlasoval/potvrdil).
+// Přehled mikrozprávy po dětech (stav doručení, hlas, kdo hlasoval/potvrdil)
+// a u skupiny Tým po zaměstnancích (migrace 204).
 // Sdílí týmová stránka /tym/{sig} a archiv v dashboardu.
 
 import type { TeamReport } from '@/lib/mikrozpravy/results'
@@ -17,7 +18,7 @@ function fmt(iso: string | null): string {
 }
 
 export function TeamReportView({ report, footer }: { report: TeamReport; footer?: string }) {
-  const { message: m, options, notVoted, children, replies } = report
+  const { message: m, options, notVoted, children, replies, team } = report
   const isPoll = m.kind === 'poll'
   const total = options.reduce((s, o) => s + o.votes, 0)
 
@@ -45,7 +46,7 @@ export function TeamReportView({ report, footer }: { report: TeamReport; footer?
         </section>
       )}
 
-      <section>
+      {children.length > 0 && <section>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
@@ -75,11 +76,33 @@ export function TeamReportView({ report, footer }: { report: TeamReport; footer?
             ))}
           </tbody>
         </table>
-      </section>
+      </section>}
+
+      {team.length > 0 && (
+        <section>
+          <h2 className="mb-1 text-sm font-semibold text-gray-700">👥 Tým ({team.length})</h2>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
+                <th className="py-1.5 pr-2">Zaměstnanec</th>
+                <th className="py-1.5 pr-2">Stav</th>
+              </tr>
+            </thead>
+            <tbody>
+              {team.map(t => (
+                <tr key={t.staffId} className="border-b border-gray-100">
+                  <td className="py-1.5 pr-2">{t.name}</td>
+                  <td className="py-1.5 pr-2" title={STATE_TITLE[t.state]}>{STATE[t.state] ?? ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       {replies.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-gray-700">Odpovědi rodičů ({replies.length})</h2>
+          <h2 className="text-sm font-semibold text-gray-700">{m.toTeam ? 'Odpovědi' : 'Odpovědi rodičů'} ({replies.length})</h2>
           <ul className="space-y-2">
             {replies.map((r, k) => (
               <li key={k} className="rounded-lg border border-gray-200 p-3 text-sm">

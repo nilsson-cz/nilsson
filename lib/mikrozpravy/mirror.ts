@@ -3,6 +3,7 @@ import { discordFetch, editInteractionResponse } from '@/lib/discord-bot'
 import { type Admin, type MicroMessage, getMessageGroupIds, listGroups } from './data'
 import { formatPragueTime } from './quiet-hours'
 import { CID } from './discord-ui'
+import { targetNames } from './team'
 
 // lib/mikrozpravy/mirror.ts
 // Zrcadlo mikrozprávy v Discord kanálu (TRD §6): veřejná zpráva bota s textem
@@ -20,6 +21,18 @@ async function loadStats(admin: Admin, messageId: string): Promise<Stats> {
   return {
     children: r?.children ?? 0, acked: r?.acked ?? 0, opened: r?.opened ?? 0, shown: r?.shown ?? 0,
     emailed: r?.emailed ?? 0, undelivered: r?.undelivered ?? 0, nothing: r?.nothing ?? 0,
+  }
+}
+
+/** Stav zaměstnanců (Tým) — po příjemcích, ne po dětech (micro_message_stats je nevidí). */
+async function loadTeamStats(admin: Admin, messageId: string): Promise<Stats> {
+  const { data } = await admin.from('micro_recipients').select('best_state')
+    .eq('message_id', messageId).not('staff_id', 'is', null)
+  const st = (data ?? []).map(r => r.best_state)
+  return {
+    children: st.length,
+    acked: st.filter(x => x === 4).length, opened: st.filter(x => x === 3).length, shown: st.filter(x => x === 2).length,
+    emailed: st.filter(x => x === 1).length, undelivered: st.filter(x => x < 0).length, nothing: st.filter(x => x === 0).length,
   }
 }
 
@@ -41,10 +54,13 @@ function statsLine(s: Stats, needsAck: boolean): string {
 }
 
 async function buildMirror(admin: Admin, m: MicroMessage) {
-  const [stats, groupIds, groups, author] = await Promise.all([
+  const [stats, groupIds, groups, author, teamStats] = await Promise.all([
     loadStats(admin, m.id), getMessageGroupIds(admin, m.id), listGroups(admin, m.school_year), authorName(admin, m.author_staff_id),
+    m.to_team ? loadTeamStats(admin, m.id) : Promise.resolve(null),
   ])
-  const label = m.only_author ? '🧪 test jen pro autora' : groups.filter(g => groupIds.includes(g.id)).map(g => g.name).join(' + ')
+  const label = m.only_author ? '🧪 test jen pro autora' : targetNames(m, groups, groupIds)
+  const teamOnly = m.to_team && groupIds.length === 0
+  const audience = teamOnly ? 'týmu' : m.to_team ? 'rodičům a týmu' : 'rodičům'
   const isPoll = m.kind === 'poll'
   const needsAck = !isPoll && (m.kind === 'confirm' || m.urgent)
   const sentAt = m.sent_at ? formatPragueTime(new Date(m.sent_at)) : ''
@@ -57,17 +73,21 @@ async function buildMirror(admin: Admin, m: MicroMessage) {
   return {
     allowed_mentions: { parse: [] },
     embeds: [{
-      author: { name: `${author} → rodičům · ${label}` },
+      author: { name: `${author} → ${audience} · ${label}` },
       description: retracted
-        ? `🚫 **Staženo** — rodičům přišlo upozornění, že zpráva neplatí.\n~~${m.body}~~`
+        ? `🚫 **Staženo** — ${teamOnly ? 'týmu' : 'rodičům'} přišlo upozornění, že zpráva neplatí.\n~~${m.body}~~`
         : `${isPoll ? '📊 ' : ''}>>> ${m.body}${m.link_url ? `\n${m.link_url}` : ''}`,
       color: retracted ? 0x6b7280 : m.urgent ? COLOR_URGENT : COLOR_INFO,
       fields: [
         ...(pollLine ? [{ name: 'Hlasy (za děti)', value: pollLine }] : []),
-        {
+        ...(teamOnly ? [] : [{
           name: `${stats.children} ${stats.children === 1 ? 'dítě' : stats.children < 5 && stats.children > 1 ? 'děti' : 'dětí'}`,
           value: statsLine(stats, needsAck) || '—',
-        },
+        }]),
+        ...(teamStats ? [{
+          name: `👥 Tým · ${teamStats.children}`,
+          value: statsLine(teamStats, needsAck) || '—',
+        }] : []),
       ],
       footer: { text: `${m.urgent ? '⚡ naléhavé · ' : ''}odesláno ${sentAt}${m.revision > 1 ? ' · ✏️ upraveno' : ''}${closeInfo} · bez jmen — jména: /vysledky` },
     }],

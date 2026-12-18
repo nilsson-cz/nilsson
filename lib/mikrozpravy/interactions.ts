@@ -11,6 +11,7 @@ import {
   previewMessage, scheduledMessage,
 } from './discord-ui'
 import { nextSendAt, pragueDate } from './quiet-hours'
+import { TEAM_OPTION_LABEL, TEAM_VALUE, targetNames, teamCounts } from './team'
 import { parseDeadline, parseOptions } from './deadline'
 import { recentMessagesForResults } from './results'
 import { canAmend, correctMessage, retractMessage } from './amend'
@@ -146,10 +147,13 @@ async function handleAutocomplete(i: DiscordInteraction, admin: Admin): Promise<
   const focused = i.data?.options?.find(o => o.focused)
   const q = String(focused?.value ?? '').trim().toLocaleLowerCase('cs')
   const { groups } = await cachedGroups(admin)
-  const choices = groups
+  // Tým (všichni zaměstnanci) jen u zpráv — v anketě se hlasuje za dítě.
+  const team = i.data?.name !== COMMAND_ANKETA && (!q || 'tým tym zaměstnanci'.includes(q))
+    ? [{ name: TEAM_OPTION_LABEL, value: TEAM_VALUE }] : []
+  const choices = [...team, ...groups
     .filter(g => !q || g.name.toLocaleLowerCase('cs').includes(q))
+    .map(g => ({ name: g.name.slice(0, 100), value: g.id }))]
     .slice(0, 25)
-    .map(g => ({ name: g.name.slice(0, 100), value: g.id }))
   return { response: { type: R.AUTOCOMPLETE, data: { choices } } }
 }
 
@@ -164,6 +168,7 @@ interface NewDraftSpec {
   urgent: boolean
   excludeAbsent: boolean
   onlyAuthor: boolean
+  toTeam?: boolean            // skupina Tým (všichni zaměstnanci), jen /rodicum
   groupIds: string[]          // z autocomplete (UUID); prázdné → mapování kanálu / výběr v náhledu
   sourceMessageId?: string
   poll?: { closesAt: Date; visibility: 'never' | 'after_vote' | 'after_close' }
@@ -192,9 +197,9 @@ function decodePollSpec(customId: string): NewDraftSpec | null {
   }
 }
 
-/** mz:new:<příznaky>:<g1>:<g2>  (příznaky p=potvrzení u=naléhavé a=bez omluvených m=jen mně, '-' = žádné) */
+/** mz:new:<příznaky>:<g1>:<g2>  (příznaky p=potvrzení u=naléhavé a=bez omluvených m=jen mně t=Tým, '-' = žádné) */
 function encodeNewSpec(s: NewDraftSpec): string {
-  const flags = (s.confirm ? 'p' : '') + (s.urgent ? 'u' : '') + (s.excludeAbsent ? 'a' : '') + (s.onlyAuthor ? 'm' : '')
+  const flags = (s.confirm ? 'p' : '') + (s.urgent ? 'u' : '') + (s.excludeAbsent ? 'a' : '') + (s.onlyAuthor ? 'm' : '') + (s.toTeam ? 't' : '')
   return [CID.newCommand, flags || '-', ...s.groupIds.slice(0, 2)].join(':')
 }
 
@@ -207,18 +212,20 @@ function decodeNewSpec(customId: string): NewDraftSpec | null {
   const flags = parts[2] ?? ''
   return {
     confirm: flags.includes('p'), urgent: flags.includes('u'), excludeAbsent: flags.includes('a'), onlyAuthor: flags.includes('m'),
+    toTeam: flags.includes('t'),
     groupIds: parts.slice(3).filter(g => UUID_RE.test(g)),
   }
 }
 
 function handleRodicum(i: DiscordInteraction): HandlerResult {
-  const groupIds = [opt(i, 'skupina'), opt(i, 'skupina2')]
-    .filter((v): v is string => typeof v === 'string' && UUID_RE.test(v))
+  const picked = [opt(i, 'skupina'), opt(i, 'skupina2')]
+  const groupIds = picked.filter((v): v is string => typeof v === 'string' && UUID_RE.test(v))
   const spec: NewDraftSpec = {
     confirm: opt(i, 'potvrzeni') === true,
     urgent: opt(i, 'nalehave') === true,
     excludeAbsent: opt(i, 'bez_omluvenych') === true,
     onlyAuthor: opt(i, 'jen_mne') === true,
+    toTeam: picked.includes(TEAM_VALUE),
     groupIds,
   }
   return { response: { type: R.MODAL, data: composeModal(encodeNewSpec(spec), '', null) } }
@@ -341,8 +348,10 @@ async function createDraftAndPreview(i: DiscordInteraction, admin: Admin, spec: 
     pollOptions = parsed.options
   }
   const year = await getActiveSchoolYearAdmin(admin)
+  const toTeam = !!spec.toTeam && !spec.onlyAuthor && !spec.poll
   let groupIds = spec.onlyAuthor ? [] : await filterValidGroups(admin, spec.groupIds, year)
-  if (!spec.onlyAuthor && groupIds.length === 0 && i.channel_id) groupIds = await channelDefaultGroups(admin, i.channel_id, year)
+  // Výslovně zvolený Tým bez tříd = jen Tým (výchozí třídy kanálu se nepřidávají).
+  if (!spec.onlyAuthor && !toTeam && groupIds.length === 0 && i.channel_id) groupIds = await channelDefaultGroups(admin, i.channel_id, year)
 
   const now = new Date().toISOString()
   const { data: draft, error } = await admin.from('micro_messages').insert({
@@ -354,6 +363,7 @@ async function createDraftAndPreview(i: DiscordInteraction, admin: Admin, spec: 
     urgent: spec.urgent,
     exclude_absent: spec.excludeAbsent,
     only_author: spec.onlyAuthor,
+    to_team: toTeam,
     body,
     link_url: link,
     status: 'draft',
@@ -405,15 +415,16 @@ async function buildPreview(admin: Admin, m: MicroMessage, warning: string | nul
   const counts = m.only_author
     ? await previewCountsForAuthor(admin, m.author_staff_id, m.school_year)
     : await previewCounts(admin, selected, m.school_year, m.exclude_absent, pragueDate())
+  const team = m.to_team && !m.only_author ? await teamCounts(admin, pragueDate()) : null
   const { sendAt, heldByQuietHours } = nextSendAt(new Date(), m.urgent)
   const pollOptions = m.kind === 'poll' ? await pollOptionLabels(admin, m.id) : undefined
-  const msg = previewMessage({ message: m, groups, selectedGroupIds: selected, counts, sendAt, heldByQuietHours, safeMode: isSafeMode(), pollOptions })
+  const msg = previewMessage({ message: m, groups, selectedGroupIds: selected, counts, sendAt, heldByQuietHours, safeMode: isSafeMode(), pollOptions, team })
   if (warning) msg.content = `⚠️ ${warning}`
   if (m.kind === 'poll' && m.poll_closes_at && new Date(m.poll_closes_at).getTime() <= sendAt.getTime()) {
     msg.content = `${msg.content ? msg.content + '\n' : ''}⚠️ Uzávěrka je dřív, než zpráva odejde (tiché hodiny?). Zrušte a založte anketu s pozdější uzávěrkou.`
   }
-  if (groups.length > 25 && !m.only_author) {
-    msg.content = `${msg.content ? msg.content + '\n' : ''}ℹ️ Skupin je víc než 25 — ve výběru je prvních 25; další zadejte parametrem \`skupina\` příkazu /rodicum.`
+  if (groups.length > (m.kind === 'poll' ? 25 : 24) && !m.only_author) {
+    msg.content = `${msg.content ? msg.content + '\n' : ''}ℹ️ Skupin je víc, než se vejde do výběru — další zadejte parametrem \`skupina\` příkazu /rodicum.`
   }
   return msg
 }
@@ -518,9 +529,15 @@ async function componentWork(i: DiscordInteraction, admin: Admin, action: string
 
   switch (action) {
     case CID.groups: {
-      const ids = await filterValidGroups(admin, i.data?.values ?? [], m.school_year)
+      const values = i.data?.values ?? []
+      const ids = await filterValidGroups(admin, values, m.school_year)
+      const toTeam = values.includes(TEAM_VALUE) && m.kind !== 'poll'
       await setMessageGroups(admin, m.id, ids)
-      return buildPreview(admin, m, null)
+      if (toTeam !== m.to_team) {
+        const { error } = await admin.from('micro_messages').update({ to_team: toTeam, updated_at: new Date().toISOString() }).eq('id', m.id).eq('status', 'draft')
+        if (error) throw new Error(`micro_messages to_team: ${error.message}`)
+      }
+      return buildPreview(admin, { ...m, to_team: toTeam }, null)
     }
     case CID.cancel: {
       const { error } = await admin.from('micro_messages')
@@ -542,7 +559,7 @@ async function componentWork(i: DiscordInteraction, admin: Admin, action: string
 
 async function send(i: DiscordInteraction, admin: Admin, staff: StaffIdentity, m: MicroMessage) {
   const groupIds = await getMessageGroupIds(admin, m.id)
-  if (groupIds.length === 0 && !m.only_author) return buildPreview(admin, m, 'Vyberte aspoň jednu skupinu.')
+  if (groupIds.length === 0 && !m.only_author && !m.to_team) return buildPreview(admin, m, 'Vyberte aspoň jednu skupinu.')
   if (!m.body) return buildPreview(admin, m, 'Zpráva nemá text.')
 
   const { sendAt, heldByQuietHours } = nextSendAt(new Date(), m.urgent)
@@ -566,10 +583,10 @@ async function send(i: DiscordInteraction, admin: Admin, staff: StaffIdentity, m
     .select('*').maybeSingle()
   if (!scheduled) return closedMessage('Tahle zpráva už byla odeslána nebo zrušena.')
 
-  await logAction(admin, m.id, staff.staffId, 'scheduled', { send_at: sendAt.toISOString(), held_by_quiet_hours: heldByQuietHours, groups: groupIds })
+  await logAction(admin, m.id, staff.staffId, 'scheduled', { send_at: sendAt.toISOString(), held_by_quiet_hours: heldByQuietHours, groups: groupIds, to_team: m.to_team })
 
   const groups = await listGroups(admin, m.school_year)
-  const label = m.only_author ? '🧪 Jen vám (test)' : groups.filter(g => groupIds.includes(g.id)).map(g => g.name).join(' + ')
+  const label = m.only_author ? '🧪 Jen vám (test)' : targetNames(m, groups, groupIds)
   return scheduledMessage(scheduled, label, sendAt, heldByQuietHours)
 }
 

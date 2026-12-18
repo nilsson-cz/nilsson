@@ -1,14 +1,15 @@
 // app/api/push/test/route.ts
 // POST /api/push/test — pošle testovací notifikaci na všechny aktivní odběry
-// přihlášeného ZZ (Mikrozprávy, spike F1-0 + nastavení portálu, TRD §4.3).
-// Čtení odběrů přes RLS (ps_select_own); revokace a last_success_at přes service
-// role (pro ZZ záměrně neexistuje UPDATE policy).
+// přihlášeného účtu (rodič i zaměstnanec; Mikrozprávy TRD §4.3, PRD-pwa F3).
+// Body (nepovinné): { kde: 'portal' | 'dashboard' } — kam notifikace po klepnutí vede.
+// Odběry filtrované na user_id přihlášeného: RLS by řediteli ukázala všechny
+// (ps_select_director). Revokace a last_success_at přes service role.
 
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseAdmin, createSupabaseServerClient } from '@/lib/supabase-server'
 import { isPushConfigured, sendPush } from '@/lib/push/web-push'
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   if (!isPushConfigured()) {
     return NextResponse.json({ error: 'Upozornění nejsou na serveru nastavená.' }, { status: 503 })
   }
@@ -17,9 +18,13 @@ export async function POST() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Nepřihlášen.' }, { status: 401 })
 
+  const body = (await req.json().catch(() => ({}))) as { kde?: unknown }
+  const url = body.kde === 'dashboard' ? '/dashboard/upozorneni' : '/portal'
+
   const { data: subs, error } = await supabase
     .from('push_subscriptions')
     .select('id, endpoint, p256dh, auth')
+    .eq('user_id', user.id)
     .is('revoked_at', null)
   if (error) {
     console.error('[push/test]', error.message)
@@ -40,7 +45,7 @@ export async function POST() {
       v: 1,
       title: 'ZŠ Vilekula · test',
       body: `Upozornění fungují 🎉 (odesláno ${time})`,
-      url: '/portal',
+      url,
       tag: 'push-test',
     }, { ttlSeconds: 600 })
 

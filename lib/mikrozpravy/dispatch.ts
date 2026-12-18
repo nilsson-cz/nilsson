@@ -9,6 +9,8 @@ import { encryptToken } from './token-crypto'
 import { replyAddress } from './f3-text'
 import { formatPragueTime, pragueDate } from './quiet-hours'
 import { isSafeMode, publicBaseUrl } from './env'
+import { targetNames } from './team'
+import { dispatchTeam } from './dispatch-team'
 
 // lib/mikrozpravy/dispatch.ts
 // Rozeslání jedné mikrozprávy (TRD §5.2 krok 2). Volá tick po micro_claim_due.
@@ -18,6 +20,7 @@ import { isSafeMode, publicBaseUrl } from './env'
 //    výpadek plánovače — „vlak přijede dřív" druhý den nemá smysl).
 //  - Bezpečný režim mimo produkci: jen ZZ z MICRO_TEST_GUARDIAN_IDS.
 //  - Idempotence: příjemce, kterému už něco odešlo (push_sent/email_queued), se přeskočí.
+//  - Tým (to_team, migrace 204): zaměstnance obslouží dispatchTeam (dispatch-team.ts).
 
 const STALE_MS = 2 * 60 * 60 * 1000
 const EMAIL_FROM = 'ZS Vilekula Teplice <nilsson@zsvilekula.cz>'
@@ -59,7 +62,7 @@ async function pool<T>(items: T[], size: number, fn: (item: T) => Promise<void>)
 export async function dispatchMessage(admin: Admin, m: MicroMessage): Promise<DispatchResult> {
   const groupIds = await getMessageGroupIds(admin, m.id)
   const groups = await listGroups(admin, m.school_year)
-  const groupLabel = m.only_author ? 'test' : groups.filter(g => groupIds.includes(g.id)).map(g => g.name).join(' + ') || 'škola'
+  const groupLabel = m.only_author ? 'test' : targetNames(m, groups, groupIds) || 'škola'
   const empty = { recipients: 0, pushOk: 0, emails: 0, noChannel: 0, suppressed: 0, groupLabel }
 
   // ── STALE pojistka ────────────────────────────────────────────────────────
@@ -73,6 +76,8 @@ export async function dispatchMessage(admin: Admin, m: MicroMessage): Promise<Di
   let rows: ResolvedRow[]
   if (m.only_author) {
     rows = await resolveAuthorRecipients(admin, m.author_staff_id, m.school_year)
+  } else if (groupIds.length === 0) {
+    rows = [] // jen Tým
   } else {
     const { data, error } = await admin.rpc('micro_resolve_recipients', {
       p_group_ids: groupIds, p_school_year: m.school_year, p_exclude_absent: m.exclude_absent, p_date: pragueDate(),
@@ -107,7 +112,7 @@ export async function dispatchMessage(admin: Admin, m: MicroMessage): Promise<Di
     guardianIds.length
       ? admin.from('guardian_notification_prefs').select('guardian_id, channel_mode, mute_non_urgent').in('guardian_id', guardianIds)
       : Promise.resolve({ data: [] as { guardian_id: string; channel_mode: string; mute_non_urgent: boolean }[] }),
-    admin.from('micro_recipients').select('id, guardian_id').eq('message_id', m.id),
+    admin.from('micro_recipients').select('id, guardian_id').eq('message_id', m.id).not('guardian_id', 'is', null),
   ])
 
   // Idempotence: příjemci, kterým už něco odešlo, se znovu neposílají.
@@ -116,7 +121,7 @@ export async function dispatchMessage(admin: Admin, m: MicroMessage): Promise<Di
     const { data: ev } = await admin.from('micro_events').select('recipient_id')
       .in('recipient_id', existing.map(e => e.id)).in('kind', ['push_sent', 'email_queued'])
     const sentIds = new Set((ev ?? []).map(e => e.recipient_id))
-    for (const e of existing) if (sentIds.has(e.id)) alreadySent.add(e.guardian_id)
+    for (const e of existing) if (sentIds.has(e.id) && e.guardian_id) alreadySent.add(e.guardian_id)
   }
 
   const pushReady = isPushConfigured()
@@ -135,6 +140,7 @@ export async function dispatchMessage(admin: Admin, m: MicroMessage): Promise<Di
   // ── Zápis příjemců (nový token pro každého, komu ještě nic neodešlo) ──────
   const tokens = new Map<string, string>() // guardianId → raw token
   const toWrite = [...byGuardian.values()].filter(p => !alreadySent.has(p.guardianId))
+  const acc = { recipients: byGuardian.size, pushOk: 0, emails: 0, noChannel: 0, suppressed }
   if (toWrite.length) {
     const recRows = toWrite.map(p => {
       const t = newToken()
@@ -269,13 +275,24 @@ export async function dispatchMessage(admin: Admin, m: MicroMessage): Promise<Di
     for (const p of noChannel) {
       await admin.from('micro_recipients').update({ best_state: -1 }).eq('id', recIdByGuardian.get(p.guardianId)!).eq('best_state', 0)
     }
-
-    await finish(admin, m, { recipients: byGuardian.size, pushOk, emails, noChannel: noChannel.length, suppressed, groupLabel })
-    return { status: 'sent', recipients: byGuardian.size, pushOk, emails, noChannel: noChannel.length, suppressed, groupLabel }
+    acc.pushOk += pushOk
+    acc.emails += emails
+    acc.noChannel += noChannel.length
   }
 
-  await finish(admin, m, { ...empty, recipients: byGuardian.size, suppressed })
-  return { status: 'sent', ...empty, recipients: byGuardian.size, suppressed }
+  // ── Tým (všichni zaměstnanci) ─────────────────────────────────────────────
+  if (m.to_team && !m.only_author) {
+    const t = await dispatchTeam(admin, m, groupLabel)
+    acc.recipients += t.recipients
+    acc.pushOk += t.pushOk
+    acc.emails += t.emails
+    acc.noChannel += t.noChannel
+    acc.suppressed += t.suppressed
+  }
+
+  const stats = { ...acc, groupLabel }
+  await finish(admin, m, stats)
+  return { status: 'sent', ...stats }
 }
 
 async function finish(admin: Admin, m: MicroMessage, stats: Omit<DispatchResult, 'status'>): Promise<void> {

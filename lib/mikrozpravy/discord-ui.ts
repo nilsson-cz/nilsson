@@ -3,6 +3,7 @@
 // Čisté funkce (bez DB) — vstupem jsou hotová data.
 
 import type { GroupLite, MicroMessage, PreviewCounts } from './data'
+import { TEAM_LABEL, TEAM_OPTION_LABEL, TEAM_VALUE, type TeamCounts } from './team'
 import { formatPragueTime } from './quiet-hours'
 
 export const EPHEMERAL = 64
@@ -104,14 +105,23 @@ export function previewMessage(opts: {
   heldByQuietHours: boolean
   safeMode: boolean
   pollOptions?: string[]
+  team?: TeamCounts | null      // jen když je vybraný Tým (to_team)
 }) {
   const { message: m, groups, selectedGroupIds, counts, sendAt, heldByQuietHours, safeMode, pollOptions } = opts
+  const team = m.to_team && !m.only_author ? opts.team ?? null : null
   const names = groups.filter(g => selectedGroupIds.includes(g.id)).map(g => g.name)
+  if (team) names.push(TEAM_LABEL)
   const target = m.only_author ? '🧪 Jen vám (test)' : names.length ? names.join(' + ') : '— vyberte skupinu —'
+  const hasClasses = selectedGroupIds.length > 0 || m.only_author
 
-  const delivery = counts.guardians === 0
+  const parentsLine = counts.guardians === 0
     ? 'Nikdo — ve vybraných skupinách nejsou rodiče s kontaktem.'
     : `📱 ${counts.withPush} push · ✉️ ${counts.emailOnly} e-mail${counts.noContact ? ` · ⚠️ ${counts.noContact} bez kontaktu` : ''}`
+  const teamLine = team
+    ? `👥 ${team.staff} ${plural(team.staff, 'zaměstnanec', 'zaměstnanci', 'zaměstnanců')}: 📱 ${team.withPush} push · ✉️ ${team.emailOnly} e-mail${team.noContact ? ` · ⚠️ ${team.noContact} bez kontaktu` : ''}`
+    : null
+  const delivery = [hasClasses || !team ? (team ? `👪 Rodiče: ${parentsLine}` : parentsLine) : null, teamLine].filter(Boolean).join('\n')
+  const reachable = counts.guardians + (team?.staff ?? 0)
 
   const when = heldByQuietHours
     ? `🌙 Tiché hodiny — zpráva počká a odejde v **${formatPragueTime(sendAt)}**.`
@@ -128,35 +138,43 @@ export function previewMessage(opts: {
     ...(m.exclude_absent ? [{ name: 'Filtr', value: 'Bez dětí, které mají na dnešek omluvenku.' }] : []),
     ...(m.link_url ? [{ name: 'Odkaz', value: m.link_url }] : []),
     ...(m.only_author ? [{ name: '🧪 Jen mně', value: 'Ostrá cesta (push, e-mail, stránka, zrcadlo), ale dostanete ji jen vy jako rodič. Skupiny se ignorují.' }] : []),
-    ...(safeMode ? [{ name: '🧪 Testovací prostředí', value: 'Odejde jen testovacím rodičům (MICRO_TEST_GUARDIAN_IDS).' }] : []),
+    ...(team ? [{ name: '👥 Tým', value: 'Dostanou ji i všichni zaměstnanci — push do aplikace Nilsson, jinak e-mail.' }] : []),
+    ...(safeMode ? [{ name: '🧪 Testovací prostředí', value: `Odejde jen testovacím rodičům (MICRO_TEST_GUARDIAN_IDS)${team ? ' a z týmu jen vám' : ''}.` }] : []),
   ]
 
-  const canSend = (m.only_author || selectedGroupIds.length > 0) && counts.guardians > 0 && m.body.length > 0
+  const canSend = (m.only_author || selectedGroupIds.length > 0 || !!team) && reachable > 0 && m.body.length > 0
     && (m.kind !== 'poll' || ((pollOptions?.length ?? 0) >= 2 && !!m.poll_closes_at && new Date(m.poll_closes_at).getTime() > sendAt.getTime()))
+
+  // Výběr skupin: Tým (ne u anket) + max 25 položek celkem (limit Discordu).
+  const teamOption = m.kind === 'poll' ? [] : [{ label: TEAM_OPTION_LABEL, value: TEAM_VALUE, default: !!m.to_team }]
+  const selectOptions = [
+    ...teamOption,
+    ...groups.slice(0, 25 - teamOption.length).map(g => ({
+      label: g.name.slice(0, 100), value: g.id, default: selectedGroupIds.includes(g.id),
+    })),
+  ]
 
   return {
     flags: EPHEMERAL,
     content: '',
     allowed_mentions: { parse: [] },
     embeds: [{
-      title: `${target} · ${counts.children} ${plural(counts.children, 'dítě', 'děti', 'dětí')}`,
+      title: hasClasses ? `${target} · ${counts.children} ${plural(counts.children, 'dítě', 'děti', 'dětí')}` : target,
       description: `>>> ${m.body}`,
       color: m.urgent ? COLOR_URGENT : COLOR_INFO,
       fields,
-      footer: { text: `${counts.guardians} ${plural(counts.guardians, 'rodič', 'rodiče', 'rodičů')} · náhled vidíte jen vy` },
+      footer: { text: `${counts.guardians} ${plural(counts.guardians, 'rodič', 'rodiče', 'rodičů')}${team ? ` · ${team.staff} z týmu` : ''} · náhled vidíte jen vy` },
     }],
     components: [
-      ...(groups.length > 0 && !m.only_author ? [{
+      ...(selectOptions.length > 0 && !m.only_author ? [{
         type: 1,
         components: [{
           type: 3,
           custom_id: `${CID.groups}:${m.id}`,
           placeholder: 'Komu poslat (skupiny)',
           min_values: 1,
-          max_values: Math.min(25, groups.slice(0, 25).length),
-          options: groups.slice(0, 25).map(g => ({
-            label: g.name.slice(0, 100), value: g.id, default: selectedGroupIds.includes(g.id),
-          })),
+          max_values: selectOptions.length,
+          options: selectOptions,
         }],
       }] : []),
       {

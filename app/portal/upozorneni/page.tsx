@@ -5,7 +5,7 @@
 import Link from 'next/link'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { pushPilotEnabled } from '@/lib/push/pilot'
-import { PushOnboarding } from '../_components/PushOnboarding'
+import { PushOnboarding } from '@/components/push/PushOnboarding'
 import { PrefsForm } from './PrefsForm'
 import type { ChannelMode } from '@/app/actions/portal-upozorneni'
 
@@ -21,7 +21,7 @@ export default async function UpozorneniPage() {
       ? supabase.from('guardian_notification_prefs').select('channel_mode, mute_non_urgent').eq('guardian_id', guardianId).maybeSingle()
       : Promise.resolve({ data: null }),
     guardianId
-      ? supabase.from('push_subscriptions').select('platform, last_success_at').is('revoked_at', null)
+      ? supabase.from('push_subscriptions').select('platform, last_success_at').eq('guardian_id', guardianId).is('revoked_at', null)
       : Promise.resolve({ data: [] as { platform: string | null; last_success_at: string | null }[] }),
   ])
 

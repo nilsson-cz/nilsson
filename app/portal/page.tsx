@@ -1,6 +1,6 @@
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import Link from 'next/link'
-import { PushOnboarding } from './_components/PushOnboarding'
+import { PushOnboarding } from '@/components/push/PushOnboarding'
 import { datumCz } from '@/lib/pravidla/vstup'
 import { pushPilotEnabled } from '@/lib/push/pilot'
 import { DNY, ZPUSOB_LABEL, dnesPraha, parseOdchodPortal, popisVyjimky, pravidloProDnes } from '@/lib/odchody'

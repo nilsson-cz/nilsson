@@ -1,7 +1,9 @@
 'use client'
 
-// app/portal/_components/PushOnboarding.tsx
-// Zapnutí web push upozornění v rodičovském portálu (Mikrozprávy, TRD §4.3 / PRD §12).
+// components/push/PushOnboarding.tsx
+// Zapnutí web push upozornění — rodičovský portál (Mikrozprávy, TRD §4.3 / PRD §12)
+// i dashboard zaměstnanců (PRD-pwa F3, /dashboard/upozorneni). Odběr se váže na účet
+// (user_id, migrace 203), varianta mění jen vzhled, texty a cíl testovací notifikace.
 //
 // Stavy:
 //   ios-install  — iPhone v Safari: push jde jen z PWA na ploše → návod „Přidat na plochu"
@@ -39,6 +41,44 @@ async function getRegistration(): Promise<ServiceWorkerRegistration> {
   return navigator.serviceWorker.ready
 }
 
+type Variant = 'portal' | 'dashboard'
+
+const CLS: Record<Variant, {
+  card: string; icon: string; title: string; muted: string; text: string; subtle: string; primary: string; secondary: string
+}> = {
+  portal: {
+    card: 'portal-card px-4 py-4 space-y-3',
+    icon: 'bg-(--portal-accent-subtle) text-(--portal-accent)',
+    title: 'text-(--portal-text)',
+    muted: 'text-(--portal-text-muted)',
+    text: 'text-(--portal-text)',
+    subtle: 'text-(--portal-text-subtle)',
+    primary: 'bg-(--portal-accent) text-white',
+    secondary: 'border border-(--portal-border) text-(--portal-text-muted)',
+  },
+  dashboard: {
+    card: 'rounded-xl border border-gray-200 bg-white px-4 py-4 space-y-3 dark:border-stone-700 dark:bg-stone-900',
+    icon: 'bg-sky-50 text-sky-600 dark:bg-sky-950 dark:text-sky-400',
+    title: 'text-gray-900 dark:text-stone-100',
+    muted: 'text-gray-500 dark:text-stone-400',
+    text: 'text-gray-800 dark:text-stone-200',
+    subtle: 'text-gray-400 dark:text-stone-500',
+    primary: 'bg-gray-900 text-white hover:bg-gray-700 dark:bg-stone-100 dark:text-stone-900',
+    secondary: 'border border-gray-300 text-gray-700 dark:border-stone-700 dark:text-stone-200',
+  },
+}
+
+const TEXT: Record<Variant, { title: string; off: string }> = {
+  portal: {
+    title: 'Upozornění ze školy',
+    off: 'Rychlé zprávy z výletů a ze školy (zpoždění, změny, ankety) vám přijdou rovnou do telefonu.',
+  },
+  dashboard: {
+    title: 'Upozornění do telefonu',
+    off: 'Zprávy pro tým a upozornění z Nilssonu vám přijdou rovnou do telefonu.',
+  },
+}
+
 async function saveSubscription(sub: PushSubscription): Promise<void> {
   const json = sub.toJSON()
   const res = await fetch('/api/push/subscribe', {
@@ -52,7 +92,9 @@ async function saveSubscription(sub: PushSubscription): Promise<void> {
   }
 }
 
-export function PushOnboarding() {
+export function PushOnboarding({ variant = 'portal' }: { variant?: Variant } = {}) {
+  const c = CLS[variant]
+  const t = TEXT[variant]
   const [state, setState] = useState<State>('loading')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -139,7 +181,11 @@ export function PushOnboarding() {
     setBusy(true)
     setMessage(null)
     try {
-      const res = await fetch('/api/push/test', { method: 'POST' })
+      const res = await fetch('/api/push/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kde: variant }),
+      })
       const data = (await res.json().catch(() => ({}))) as {
         error?: string; sent?: number; total?: number; gone?: number
       }
@@ -155,18 +201,18 @@ export function PushOnboarding() {
   if (state === 'loading') return null
 
   return (
-    <section className="portal-card px-4 py-4 space-y-3" aria-live="polite">
+    <section className={c.card} aria-live="polite">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--portal-accent-subtle) text-(--portal-accent)">
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${c.icon}`}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="w-5 h-5" aria-hidden>
             <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
           </svg>
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-(--portal-text)">Upozornění ze školy</p>
+          <p className={`font-medium ${c.title}`}>{t.title}</p>
 
           {state === 'ios-install' && (
-            <div className="text-sm text-(--portal-text-muted) mt-1 space-y-1">
+            <div className={`text-sm mt-1 space-y-1 ${c.muted}`}>
               <p>Na iPhonu chodí upozornění jen z aplikace na ploše:</p>
               <ol className="list-decimal pl-5 space-y-0.5">
                 <li>Klepněte na <strong>Sdílet</strong> (čtvereček se šipkou) dole v Safari.</li>
@@ -177,26 +223,26 @@ export function PushOnboarding() {
           )}
 
           {state === 'unsupported' && (
-            <p className="text-sm text-(--portal-text-muted) mt-1">
+            <p className={`text-sm mt-1 ${c.muted}`}>
               Tento prohlížeč upozornění neumí. Zprávy vám budou chodit e-mailem.
             </p>
           )}
 
           {state === 'denied' && (
-            <p className="text-sm text-(--portal-text-muted) mt-1">
+            <p className={`text-sm mt-1 ${c.muted}`}>
               Upozornění jsou v nastavení zablokovaná. Povolte je v nastavení telefonu
               (u iPhonu: Nastavení → Oznámení → Nilsson) a stránku obnovte.
             </p>
           )}
 
           {state === 'off' && (
-            <p className="text-sm text-(--portal-text-muted) mt-1">
-              Rychlé zprávy z výletů a ze školy (zpoždění, změny, ankety) vám přijdou rovnou do telefonu.
+            <p className={`text-sm mt-1 ${c.muted}`}>
+              {t.off}
             </p>
           )}
 
           {state === 'on' && (
-            <p className="text-sm text-(--portal-text-muted) mt-1">
+            <p className={`text-sm mt-1 ${c.muted}`}>
               Na tomto zařízení jsou upozornění zapnutá.
             </p>
           )}
@@ -210,7 +256,7 @@ export function PushOnboarding() {
               type="button"
               onClick={enable}
               disabled={busy}
-              className="rounded-lg bg-(--portal-accent) px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+              className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-60 ${c.primary}`}
             >
               Zapnout upozornění
             </button>
@@ -221,7 +267,7 @@ export function PushOnboarding() {
                 type="button"
                 onClick={test}
                 disabled={busy}
-                className="rounded-lg bg-(--portal-accent) px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-60 ${c.primary}`}
               >
                 Poslat testovací upozornění
               </button>
@@ -229,7 +275,7 @@ export function PushOnboarding() {
                 type="button"
                 onClick={disable}
                 disabled={busy}
-                className="rounded-lg border border-(--portal-border) px-4 py-2 text-sm text-(--portal-text-muted) disabled:opacity-60"
+                className={`rounded-lg px-4 py-2 text-sm disabled:opacity-60 ${c.secondary}`}
               >
                 Vypnout
               </button>
@@ -238,9 +284,9 @@ export function PushOnboarding() {
         </div>
       )}
 
-      {message && <p className="text-sm text-(--portal-text)">{message}</p>}
+      {message && <p className={`text-sm ${c.text}`}>{message}</p>}
 
-      <p className="text-[11px] text-(--portal-text-subtle)">{diag}</p>
+      <p className={`text-[11px] ${c.subtle}`}>{diag}</p>
     </section>
   )
 }

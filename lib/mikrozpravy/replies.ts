@@ -4,6 +4,7 @@ import type { Admin, MicroMessage } from './data'
 import { getMessageGroupIds, listGroups } from './data'
 import { publicBaseUrl } from './env'
 import { signTeamLink } from './team-link'
+import { targetNames } from './team'
 
 // lib/mikrozpravy/replies.ts
 // Sběrač odpovědí rodičů (PRD D11): uložení + upozornění do Discordu.
@@ -54,12 +55,12 @@ export async function notifyNewReplies(admin: Admin): Promise<number> {
       const { data: author } = await admin.from('staff_discord').select('discord_user_id').eq('staff_id', m.author_staff_id).maybeSingle()
       const groupIds = await getMessageGroupIds(admin, m.id)
       const groups = await listGroups(admin, m.school_year)
-      const label = m.only_author ? 'test' : groups.filter(g => groupIds.includes(g.id)).map(g => g.name).join(' + ')
+      const label = m.only_author ? 'test' : targetNames(m, groups, groupIds)
       const n = replyIds.length
       await discordFetch(`/channels/${target}/messages`, {
         method: 'POST',
         body: {
-          content: `${author ? `<@${author.discord_user_id}> ` : ''}📩 ${n === 1 ? 'Nová odpověď' : `${n} nové odpovědi`} rodičů (${label}) → [otevřít v Nilssonu](${publicBaseUrl()}/tym/${signTeamLink(m.id)})`,
+          content: `${author ? `<@${author.discord_user_id}> ` : ''}📩 ${n === 1 ? 'Nová odpověď' : `${n} nové odpovědi`} (${label}) → [otevřít v Nilssonu](${publicBaseUrl()}/tym/${signTeamLink(m.id)})`,
           allowed_mentions: author ? { users: [author.discord_user_id] } : { parse: [] },
           flags: 4, // SUPPRESS_EMBEDS
         },

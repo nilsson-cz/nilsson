@@ -3777,6 +3777,7 @@ export type Database = {
           send_at: string | null
           sent_at: string | null
           source: string
+          to_team: boolean
           status: Database["public"]["Enums"]["micro_status"]
           updated_at: string
           urgent: boolean
@@ -3812,6 +3813,7 @@ export type Database = {
           send_at?: string | null
           sent_at?: string | null
           source?: string
+          to_team?: boolean
           status?: Database["public"]["Enums"]["micro_status"]
           updated_at?: string
           urgent?: boolean
@@ -3846,6 +3848,7 @@ export type Database = {
           send_at?: string | null
           sent_at?: string | null
           source?: string
+          to_team?: boolean
           status?: Database["public"]["Enums"]["micro_status"]
           updated_at?: string
           urgent?: boolean
@@ -4003,12 +4006,13 @@ export type Database = {
           best_state: number
           created_at: string
           email_at_send: string | null
-          guardian_id: string
+          guardian_id: string | null
           id: string
           message_id: string
           phone_at_send: string | null
           plan_email: boolean
           plan_push: boolean
+          staff_id: string | null
           token_enc: string | null
           token_expires_at: string
           token_hash: string
@@ -4018,12 +4022,13 @@ export type Database = {
           best_state?: number
           created_at?: string
           email_at_send?: string | null
-          guardian_id: string
+          guardian_id?: string | null
           id?: string
           message_id: string
           phone_at_send?: string | null
           plan_email: boolean
           plan_push: boolean
+          staff_id?: string | null
           token_enc?: string | null
           token_expires_at: string
           token_hash: string
@@ -4032,12 +4037,13 @@ export type Database = {
           best_state?: number
           created_at?: string
           email_at_send?: string | null
-          guardian_id?: string
+          guardian_id?: string | null
           id?: string
           message_id?: string
           phone_at_send?: string | null
           plan_email?: boolean
           plan_push?: boolean
+          staff_id?: string | null
           token_enc?: string | null
           token_expires_at?: string
           token_hash?: string
@@ -6222,7 +6228,7 @@ export type Database = {
           auth: string
           created_at: string
           endpoint: string
-          guardian_id: string
+          guardian_id: string | null
           id: string
           last_success_at: string | null
           p256dh: string
@@ -6231,13 +6237,14 @@ export type Database = {
           revoked_at: string | null
           updated_at: string
           user_agent: string | null
+          user_id: string
         }
         ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
           endpoint: string
-          guardian_id: string
+          guardian_id?: string | null
           id?: string
           last_success_at?: string | null
           p256dh: string
@@ -6246,12 +6253,13 @@ export type Database = {
           revoked_at?: string | null
           updated_at?: string
           user_agent?: string | null
+          user_id: string
         }
         Update: {
           auth?: string
           created_at?: string
           endpoint?: string
-          guardian_id?: string
+          guardian_id?: string | null
           id?: string
           last_success_at?: string | null
           p256dh?: string
@@ -6260,6 +6268,7 @@ export type Database = {
           revoked_at?: string | null
           updated_at?: string
           user_agent?: string | null
+          user_id?: string
         }
         Relationships: [
           {
@@ -10929,6 +10938,7 @@ export type Database = {
           sent_at: string | null
           source: string
           status: Database["public"]["Enums"]["micro_status"]
+          to_team: boolean
           updated_at: string
           urgent: boolean
         }[]

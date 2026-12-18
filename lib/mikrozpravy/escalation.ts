@@ -43,6 +43,12 @@ export async function escalateUrgent(admin: Admin): Promise<{ messages: number; 
     ])
     const recipById = new Map((recips ?? []).map(r => [r.id, r]))
 
+    // Zpráva jen pro Tým (zaměstnanci nemají děti) — SMS eskalace se netýká.
+    if (!links?.length) {
+      await logAction(admin, m.id, null, 'escalated', { skipped: 'no_children' })
+      continue
+    }
+
     // Dítě je „vyřízené", když aspoň jeden jeho příjemce potvrdil/hlasoval (best_state 4).
     const ackedChildren = new Set((links ?? []).filter(l => (recipById.get(l.recipient_id)?.best_state ?? 0) >= 4).map(l => l.student_id))
     const targetIds = new Set((links ?? []).filter(l => !ackedChildren.has(l.student_id)).map(l => l.recipient_id))

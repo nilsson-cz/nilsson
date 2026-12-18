@@ -1,7 +1,8 @@
 // app/api/push/subscribe/route.ts
-// POST /api/push/subscribe — uloží web push odběr přihlášeného ZZ (Mikrozprávy, TRD §4.3).
+// POST /api/push/subscribe — uloží web push odběr přihlášeného účtu (ZZ i zaměstnanec;
+// Mikrozprávy TRD §4.3, PRD-pwa F3 — odběr podle user_id, migrace 203).
 // Body: { endpoint, keys: { p256dh, auth }, standalone?: boolean }
-// Zápis jen přes RPC push_subscribe (SECURITY DEFINER, guard current_guardian_id()).
+// Zápis jen přes RPC push_subscribe (SECURITY DEFINER, guard ZZ nebo zaměstnanec).
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase-server'

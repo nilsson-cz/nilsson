@@ -4,6 +4,7 @@ import { getMessageGroupIds, listGroups } from './data'
 import { publicBaseUrl } from './env'
 import { signTeamLink } from './team-link'
 import { formatPragueTime } from './quiet-hours'
+import { targetNames } from './team'
 
 // lib/mikrozpravy/results.ts
 // Výsledky pro tým: /vysledky v Discordu (jen odkazy) + data týmové stránky /tym/{sig}.
@@ -47,8 +48,17 @@ export interface TeamChildRow {
   ackedBy: string[]
 }
 
+/** Příjemce ze skupiny Tým (zaměstnanec, migrace 204). */
+export interface TeamStaffRow {
+  staffId: string
+  name: string
+  state: number
+  acked: boolean
+}
+
 export interface TeamReport {
-  message: { id: string; body: string; kind: string; sentAt: string | null; closesAt: string | null; urgent: boolean; onlyAuthor: boolean; groupLabel: string }
+  message: { id: string; body: string; kind: string; sentAt: string | null; closesAt: string | null; urgent: boolean; onlyAuthor: boolean; toTeam: boolean; groupLabel: string }
+  team: TeamStaffRow[]
   options: { id: string; label: string; votes: number }[]
   notVoted: number
   children: TeamChildRow[]
@@ -62,7 +72,7 @@ export async function loadTeamReport(admin: Admin, messageId: string): Promise<T
 
   const [groupIds, { data: recips }, { data: rs }, { data: opts }, { data: votes }, { data: replyRows }] = await Promise.all([
     getMessageGroupIds(admin, m.id),
-    admin.from('micro_recipients').select('id, guardian_id, best_state').eq('message_id', m.id),
+    admin.from('micro_recipients').select('id, guardian_id, staff_id, best_state').eq('message_id', m.id),
     admin.from('micro_recipient_students').select('recipient_id, student_id, group_id').eq('message_id', m.id),
     admin.from('micro_poll_options').select('id, label, position').eq('message_id', m.id).order('position'),
     admin.from('micro_poll_votes').select('id, student_id, option_id, recipient_id, voted_at').eq('message_id', m.id)
@@ -73,15 +83,24 @@ export async function loadTeamReport(admin: Admin, messageId: string): Promise<T
   const groupName = new Map(groups.map(g => [g.id, g.name]))
 
   const studentIds = [...new Set((rs ?? []).map(r => r.student_id))]
-  const guardianIds = [...new Set((recips ?? []).map(r => r.guardian_id))]
+  const guardianIds = [...new Set((recips ?? []).map(r => r.guardian_id).filter((g): g is string => !!g))]
+  const staffIds = [...new Set((recips ?? []).map(r => r.staff_id).filter((x): x is string => !!x))]
   const recipientIds = (recips ?? []).map(r => r.id)
-  const [{ data: students }, { data: guardians }, { data: acks }] = await Promise.all([
+  const [{ data: students }, { data: guardians }, { data: acks }, { data: staffRows }] = await Promise.all([
     studentIds.length ? admin.from('students').select('id, first_name, last_name').in('id', studentIds) : Promise.resolve({ data: [] as { id: string; first_name: string; last_name: string }[] }),
     guardianIds.length ? admin.from('guardians').select('id, first_name, last_name').in('id', guardianIds) : Promise.resolve({ data: [] as { id: string; first_name: string; last_name: string }[] }),
     recipientIds.length ? admin.from('micro_events').select('recipient_id').eq('kind', 'acked').in('recipient_id', recipientIds) : Promise.resolve({ data: [] as { recipient_id: string }[] }),
+    staffIds.length ? admin.from('staff').select('id, first_name, last_name').in('id', staffIds) : Promise.resolve({ data: [] as { id: string; first_name: string; last_name: string }[] }),
   ])
+  const staffName = new Map((staffRows ?? []).map(x => [x.id, `${x.first_name} ${x.last_name}`]))
+  /** Jméno příjemce: rodič nebo zaměstnanec. */
+  const recipientName = (recipientId: string): string => {
+    const r = recipById.get(recipientId)
+    if (!r) return ''
+    return r.staff_id ? staffName.get(r.staff_id) ?? '' : guardianName.get(r.guardian_id ?? '') ?? ''
+  }
 
-  const recipById = new Map((recips ?? []).map(r => [r.id, r]))
+  const recipById: Map<string, NonNullable<typeof recips>[number]> = new Map((recips ?? []).map(r => [r.id, r]))
   const guardianName = new Map((guardians ?? []).map(g => [g.id, `${g.first_name} ${g.last_name}`]))
   const ackedRecipients = new Set((acks ?? []).map(a => a.recipient_id))
   const optLabel = new Map((opts ?? []).map(o => [o.id, o.label]))
@@ -99,10 +118,10 @@ export async function loadTeamReport(admin: Admin, messageId: string): Promise<T
       group: groupName.get(links[0]?.group_id ?? '') ?? '',
       state: states.length ? Math.max(...states) : 0,
       vote: v ? optLabel.get(v.option_id) ?? null : null,
-      votedBy: v ? guardianName.get(recipById.get(v.recipient_id)?.guardian_id ?? '') ?? null : null,
+      votedBy: v ? recipientName(v.recipient_id) || null : null,
       votedAt: v?.voted_at ?? null,
       ackedBy: links.filter(l => ackedRecipients.has(l.recipient_id))
-        .map(l => guardianName.get(recipById.get(l.recipient_id)?.guardian_id ?? '') ?? '').filter(Boolean),
+        .map(l => recipientName(l.recipient_id)).filter(Boolean),
     }
   }).sort((a, b) => a.group.localeCompare(b.group, 'cs') || a.name.localeCompare(b.name, 'cs'))
 
@@ -113,13 +132,20 @@ export async function loadTeamReport(admin: Admin, messageId: string): Promise<T
   return {
     message: {
       id: m.id, body: m.body, kind: m.kind, sentAt: m.sent_at, closesAt: m.poll_closes_at, urgent: m.urgent, onlyAuthor: m.only_author,
-      groupLabel: m.only_author ? 'test jen pro autora' : groups.filter(g => groupIds.includes(g.id)).map(g => g.name).join(' + '),
+      toTeam: m.to_team,
+      groupLabel: m.only_author ? 'test jen pro autora' : targetNames(m, groups, groupIds),
     },
+    team: (recips ?? []).filter(r => r.staff_id).map(r => ({
+      staffId: r.staff_id!,
+      name: staffName.get(r.staff_id!) ?? '?',
+      state: r.best_state,
+      acked: ackedRecipients.has(r.id),
+    })).sort((a, b) => a.name.localeCompare(b.name, 'cs')),
     options,
     notVoted: studentIds.filter(s => !currentVote.has(s)).length,
     children,
     replies: (replyRows ?? []).map(rp => ({
-      who: guardianName.get(recipById.get(rp.recipient_id)?.guardian_id ?? '') ?? '?',
+      who: recipientName(rp.recipient_id) || '?',
       children: (rs ?? []).filter(l => l.recipient_id === rp.recipient_id)
         .map(l => (students ?? []).find(st => st.id === l.student_id)?.first_name ?? '').filter(Boolean).join(', '),
       channel: rp.channel,

@@ -1,6 +1,6 @@
 // lib/pwa-detect.ts
 // Detekce prostředí appky Nilsson (jen v prohlížeči — volat v useEffect).
-// Sdílí rodičovský PushOnboarding i instalační lišta zaměstnanců.
+// Sdílí PushOnboarding (portál i dashboard) i instalační lišta zaměstnanců.
 
 /** iPhone/iPad (i iPadOS, který se hlásí jako Macintosh s dotykem). */
 export function isIos(): boolean {

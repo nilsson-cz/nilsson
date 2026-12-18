@@ -1,5 +1,6 @@
 // emails/MicroMessageEmail.tsx
-// E-mailový fallback mikrozprávy (rodič bez aktivního push odběru, PRD D5/E1).
+// E-mailový fallback mikrozprávy (rodič bez aktivního push odběru, PRD D5/E1;
+// audience 'tym' = zaměstnanec ze skupiny Tým, migrace 204).
 // Bez sledovacího pixelu; stav „otevřeno" se počítá jen z /z/{token} (JS beacon).
 
 import { Body, Button, Container, Head, Hr, Html, Preview, Section, Text } from '@react-email/components'
@@ -16,10 +17,11 @@ interface MicroMessageEmailProps {
   pollCloseText?: string | null
   repliesEnabled?: boolean
   schoolName?: string
+  audience?: 'rodic' | 'tym'
 }
 
 export const MicroMessageEmail: React.FC<MicroMessageEmailProps> = ({
-  body, groupLabel, url, needsAck, urgent, linkUrl, schoolPhone, pollCloseText, repliesEnabled, schoolName = 'ZŠ Vilekula Teplice',
+  body, groupLabel, url, needsAck, urgent, linkUrl, schoolPhone, pollCloseText, repliesEnabled, schoolName = 'ZŠ Vilekula Teplice', audience = 'rodic',
 }) => (
   <Html lang="cs">
     <Head />
@@ -53,9 +55,11 @@ export const MicroMessageEmail: React.FC<MicroMessageEmailProps> = ({
         </Section>
         <Hr style={{ borderColor: '#e5e7eb', margin: '24px 0 12px' }} />
         <Text style={{ color: '#6b7280', fontSize: 12, lineHeight: '18px', margin: 0 }}>
-          {repliesEnabled ? 'Na tento e-mail můžete odpovědět — odpověď uvidí tým školy.' : 'Odpověď na tento e-mail zatím nikdo nečte.'}
+          {repliesEnabled ? `Na tento e-mail můžete odpovědět — odpověď uvidí ${audience === 'tym' ? 'autor zprávy' : 'tým školy'}.` : 'Odpověď na tento e-mail zatím nikdo nečte.'}
           {schoolPhone ? ` V naléhavém případě volejte ${schoolPhone}.` : ''}
-          {' '}Zprávy vám můžou chodit rovnou do telefonu — zapněte si upozornění v rodičovském portálu.
+          {audience === 'tym'
+            ? ' Zprávy vám můžou chodit rovnou do telefonu — zapněte si upozornění v Nilssonu (Upozornění).'
+            : ' Zprávy vám můžou chodit rovnou do telefonu — zapněte si upozornění v rodičovském portálu.'}
         </Text>
       </Container>
     </Body>

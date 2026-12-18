@@ -1,5 +1,5 @@
 // app/api/push/unsubscribe/route.ts
-// POST /api/push/unsubscribe — zruší odběr přihlášeného ZZ (Mikrozprávy, TRD §4.3).
+// POST /api/push/unsubscribe — zruší odběr přihlášeného účtu (Mikrozprávy TRD §4.3, PRD-pwa F3).
 // Body: { endpoint }
 
 import { NextRequest, NextResponse } from 'next/server'
