@@ -56,10 +56,12 @@ export default async function UvazkyPage({
   const vychozi = `${computeSchoolYear(new Date()).slice(0, 4)}-10-31`
   const rdat = zadane && RE_DATUM.test(zadane) ? zadane : vychozi
 
-  const [{ data: staffRaw }, { data: roleRaw }, { data: ulozeneRaw }, { data: drivejsiRaw }] = await Promise.all([
+  const [{ data: staffRaw }, { data: osobniRaw }, { data: roleRaw }, { data: ulozeneRaw }, { data: drivejsiRaw }] = await Promise.all([
     supabase.from('staff')
-      .select('id, first_name, last_name, birth_number, employment_type, employment_start, employment_end, typ_zamestnance')
+      .select('id, first_name, last_name, employment_type, employment_start, employment_end, typ_zamestnance')
       .order('last_name').order('first_name'),
+    // RČ zaměstnanců žije od migrace 205 mimo staff (čte jen ředitel).
+    supabase.from('staff_osobni_udaje').select('staff_id, birth_number'),
     supabase.from('staff_roles').select('staff_id, role, valid_from, valid_to').eq('role', 'vychovatel'),
     supabase.from('staff_uvazky_k_datu')
       .select('rdat, staff_id, pozice, interni, uvazek, hodiny_rijen, zena, nepritomen, poznamka')
@@ -71,13 +73,15 @@ export default async function UvazkyPage({
       .limit(200),
   ])
 
+  const rcPodleStaff = new Map((osobniRaw ?? []).map((o) => [o.staff_id, o.birth_number]))
+
   // Pracovníci k datu (pedagogičtí, v pracovním vztahu k rdat) — pro výběr do tabulky.
   const pracovnici: Pracovnik[] = (staffRaw ?? [])
     .filter((s) => s.typ_zamestnance === 'pedagogicky'
       && (!s.employment_start || s.employment_start <= rdat)
       && (!s.employment_end || s.employment_end >= rdat))
     .map((s) => {
-      const rc = zkontrolujRodneCislo(s.birth_number)
+      const rc = zkontrolujRodneCislo(rcPodleStaff.get(s.id) ?? null)
       return {
         id: s.id,
         jmeno: `${s.last_name} ${s.first_name}`,

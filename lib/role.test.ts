@@ -65,3 +65,14 @@ test('appka z plochy používá DOMOV_APP (next má dál přednost)', () => {
   assert.equal(cilPoPrihlaseni({ isStaff: true, isGuardian: false, app: true }), DOMOV_APP.skola)
   assert.equal(cilPoPrihlaseni({ ...obe, next: '/portal/platby' }), '/portal/platby')
 })
+
+test('rozpracovaný nástup nového zaměstnance', () => {
+  assert.equal(cilPoPrihlaseni({ isStaff: false, isGuardian: false, maNastup: true }), '/nastup')
+  // rodič s nástupem jde na nástup (do portálu přes next nebo přepínač)
+  assert.equal(cilPoPrihlaseni({ isStaff: false, isGuardian: true, maNastup: true }), '/nastup')
+  assert.equal(cilPoPrihlaseni({ isStaff: false, isGuardian: true, maNastup: true, next: '/portal/platby' }), '/portal/platby')
+  assert.equal(cilPoPrihlaseni({ isStaff: false, isGuardian: false, maNastup: true, next: '/nastup/pozvanka/abc' }), '/nastup/pozvanka/abc')
+  assert.equal(cilPoPrihlaseni({ isStaff: false, isGuardian: false, maNastup: true, next: '/dashboard' }), '/nastup')
+  // aktivní zaměstnanec nástup ignoruje
+  assert.equal(cilPoPrihlaseni({ isStaff: true, isGuardian: false, maNastup: true }), '/dashboard')
+})

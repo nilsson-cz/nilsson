@@ -3777,8 +3777,8 @@ export type Database = {
           send_at: string | null
           sent_at: string | null
           source: string
-          to_team: boolean
           status: Database["public"]["Enums"]["micro_status"]
+          to_team: boolean
           updated_at: string
           urgent: boolean
         }
@@ -3813,8 +3813,8 @@ export type Database = {
           send_at?: string | null
           sent_at?: string | null
           source?: string
-          to_team?: boolean
           status?: Database["public"]["Enums"]["micro_status"]
+          to_team?: boolean
           updated_at?: string
           urgent?: boolean
         }
@@ -3848,8 +3848,8 @@ export type Database = {
           send_at?: string | null
           sent_at?: string | null
           source?: string
-          to_team?: boolean
           status?: Database["public"]["Enums"]["micro_status"]
+          to_team?: boolean
           updated_at?: string
           urgent?: boolean
         }
@@ -4061,6 +4061,13 @@ export type Database = {
             columns: ["message_id"]
             isOneToOne: false
             referencedRelation: "micro_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "micro_recipients_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
             referencedColumns: ["id"]
           },
         ]
@@ -6124,7 +6131,29 @@ export type Database = {
           zapsal_staff_id?: string | null
           zpusob?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "pravidla_potvrzeni_zz_guardian_id_fkey"
+            columns: ["guardian_id"]
+            isOneToOne: false
+            referencedRelation: "guardians"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_potvrzeni_zz_verze_id_fkey"
+            columns: ["verze_id"]
+            isOneToOne: false
+            referencedRelation: "pravidla_verze"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pravidla_potvrzeni_zz_zapsal_staff_id_fkey"
+            columns: ["zapsal_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pravidla_verze: {
         Row: {
@@ -7311,7 +7340,6 @@ export type Database = {
       }
       staff: {
         Row: {
-          birth_number: string | null
           created_at: string
           email: string
           employment_end: string | null
@@ -7329,7 +7357,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          birth_number?: string | null
           created_at?: string
           email: string
           employment_end?: string | null
@@ -7348,7 +7375,6 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
-          birth_number?: string | null
           created_at?: string
           email?: string
           employment_end?: string | null
@@ -7548,6 +7574,114 @@ export type Database = {
           },
           {
             foreignKeyName: "staff_groups_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_osobni_udaje: {
+        Row: {
+          adresa_kontaktni: Json | null
+          adresa_trvala: Json | null
+          birth_number: string | null
+          cislo_uctu: string | null
+          created_at: string
+          datum_narozeni: string | null
+          dotaznik: NonNullable<Json>
+          dotaznik_verze: number | null
+          formular_vydan_at: string | null
+          misto_narozeni: string | null
+          pohlavi: string | null
+          rodne_prijmeni: string | null
+          staff_id: string
+          statni_prislusnost: string | null
+          telefon: string | null
+          titul_pred: string | null
+          titul_za: string | null
+          updated_at: string
+          zdravotni_pojistovna: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          adresa_kontaktni?: Json | null
+          adresa_trvala?: Json | null
+          birth_number?: string | null
+          cislo_uctu?: string | null
+          created_at?: string
+          datum_narozeni?: string | null
+          dotaznik?: NonNullable<Json>
+          dotaznik_verze?: number | null
+          formular_vydan_at?: string | null
+          misto_narozeni?: string | null
+          pohlavi?: string | null
+          rodne_prijmeni?: string | null
+          staff_id: string
+          statni_prislusnost?: string | null
+          telefon?: string | null
+          titul_pred?: string | null
+          titul_za?: string | null
+          updated_at?: string
+          zdravotni_pojistovna?: string | null
+        }
+        Update: {
+          adresa_kontaktni?: Json | null
+          adresa_trvala?: Json | null
+          birth_number?: string | null
+          cislo_uctu?: string | null
+          created_at?: string
+          datum_narozeni?: string | null
+          dotaznik?: NonNullable<Json>
+          dotaznik_verze?: number | null
+          formular_vydan_at?: string | null
+          misto_narozeni?: string | null
+          pohlavi?: string | null
+          rodne_prijmeni?: string | null
+          staff_id?: string
+          statni_prislusnost?: string | null
+          telefon?: string | null
+          titul_pred?: string | null
+          titul_za?: string | null
+          updated_at?: string
+          zdravotni_pojistovna?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_osobni_udaje_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: true
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_osobni_udaje_zmeny: {
+        Row: {
+          id: string
+          staff_id: string
+          zmeneno_at: string
+          zmenil: string | null
+          zmeny: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          staff_id: string
+          zmeneno_at?: string
+          zmenil?: string | null
+          zmeny: NonNullable<Json>
+        }
+        Update: {
+          id?: string
+          staff_id?: string
+          zmeneno_at?: string
+          zmenil?: string | null
+          zmeny?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_osobni_udaje_zmeny_staff_id_fkey"
             columns: ["staff_id"]
             isOneToOne: false
             referencedRelation: "staff"
@@ -9806,6 +9940,190 @@ export type Database = {
           },
         ]
       }
+      zamestnanci_nastaveni: {
+        Row: {
+          gdpr_md: string | null
+          id: boolean
+          prohlaseni_md: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          gdpr_md?: string | null
+          id?: boolean
+          prohlaseni_md?: string | null
+          updated_at?: string
+        }
+        Update: {
+          gdpr_md?: string | null
+          id?: boolean
+          prohlaseni_md?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      zamestnanec_nastup: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          data: NonNullable<Json>
+          data_verze: number
+          email: string
+          formular_podepsan_dne: string | null
+          id: string
+          jmeno: string
+          odeslano_at: string | null
+          planovany_nastup: string | null
+          pozice_popis: string | null
+          pozvanka_odeslana_at: string | null
+          pozvanka_plati_do: string
+          pozvanka_pocet: number
+          prijmeni: string
+          schvaleno_at: string | null
+          schvalil: string | null
+          staff_id: string | null
+          stav: string
+          updated_at: string
+          user_id: string | null
+          vraceno_at: string | null
+          vraceno_duvod: string | null
+          zruseno_at: string | null
+          zruseno_duvod: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          data_verze?: number
+          email: string
+          formular_podepsan_dne?: string | null
+          id?: string
+          jmeno: string
+          odeslano_at?: string | null
+          planovany_nastup?: string | null
+          pozice_popis?: string | null
+          pozvanka_odeslana_at?: string | null
+          pozvanka_plati_do?: string
+          pozvanka_pocet?: number
+          prijmeni: string
+          schvaleno_at?: string | null
+          schvalil?: string | null
+          staff_id?: string | null
+          stav?: string
+          updated_at?: string
+          user_id?: string | null
+          vraceno_at?: string | null
+          vraceno_duvod?: string | null
+          zruseno_at?: string | null
+          zruseno_duvod?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          data?: NonNullable<Json>
+          data_verze?: number
+          email?: string
+          formular_podepsan_dne?: string | null
+          id?: string
+          jmeno?: string
+          odeslano_at?: string | null
+          planovany_nastup?: string | null
+          pozice_popis?: string | null
+          pozvanka_odeslana_at?: string | null
+          pozvanka_plati_do?: string
+          pozvanka_pocet?: number
+          prijmeni?: string
+          schvaleno_at?: string | null
+          schvalil?: string | null
+          staff_id?: string | null
+          stav?: string
+          updated_at?: string
+          user_id?: string | null
+          vraceno_at?: string | null
+          vraceno_duvod?: string | null
+          zruseno_at?: string | null
+          zruseno_duvod?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zamestnanec_nastup_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zamestnanec_nastup_schvalil_fkey"
+            columns: ["schvalil"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zamestnanec_nastup_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zamestnanec_priloha: {
+        Row: {
+          cesta: string
+          created_at: string
+          druh: string
+          id: string
+          mime: string | null
+          nahral: string | null
+          nastup_id: string
+          nazev_souboru: string | null
+          staff_id: string | null
+          velikost: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          cesta: string
+          created_at?: string
+          druh: string
+          id?: string
+          mime?: string | null
+          nahral?: string | null
+          nastup_id: string
+          nazev_souboru?: string | null
+          staff_id?: string | null
+          velikost?: number | null
+        }
+        Update: {
+          cesta?: string
+          created_at?: string
+          druh?: string
+          id?: string
+          mime?: string | null
+          nahral?: string | null
+          nastup_id?: string
+          nazev_souboru?: string | null
+          staff_id?: string | null
+          velikost?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zamestnanec_priloha_nastup_id_fkey"
+            columns: ["nastup_id"]
+            isOneToOne: false
+            referencedRelation: "zamestnanec_nastup"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "zamestnanec_priloha_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       dokumenty_platne: {
@@ -11023,6 +11341,67 @@ export type Database = {
         }
         Returns: string
       }
+      nastup_napoj_se: {
+        Args: { p_id: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          data: NonNullable<Json>
+          data_verze: number
+          email: string
+          formular_podepsan_dne: string | null
+          id: string
+          jmeno: string
+          odeslano_at: string | null
+          planovany_nastup: string | null
+          pozice_popis: string | null
+          pozvanka_odeslana_at: string | null
+          pozvanka_plati_do: string
+          pozvanka_pocet: number
+          prijmeni: string
+          schvaleno_at: string | null
+          schvalil: string | null
+          staff_id: string | null
+          stav: string
+          updated_at: string
+          user_id: string | null
+          vraceno_at: string | null
+          vraceno_duvod: string | null
+          zruseno_at: string | null
+          zruseno_duvod: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "zamestnanec_nastup"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      nastup_odeslat: { Args: { p_id: string }; Returns: undefined }
+      nastup_schvalit: {
+        Args: {
+          p_discord_user_id: string
+          p_dotaznik: Json
+          p_employment_start: string
+          p_employment_type: Database["public"]["Enums"]["employment_type"]
+          p_group_ids: string[]
+          p_id: string
+          p_osobni: Json
+          p_role: Database["public"]["Enums"]["staff_role"]
+          p_sekundarni: string[]
+          p_typ: Database["public"]["Enums"]["typ_zamestnance"]
+        }
+        Returns: string
+      }
+      nastup_uloz: { Args: { p_data: Json; p_id: string }; Returns: undefined }
+      nastup_vratit: {
+        Args: { p_duvod: string; p_id: string }
+        Returns: undefined
+      }
+      nastup_zrusit: {
+        Args: { p_duvod: string; p_id: string }
+        Returns: undefined
+      }
       new_school_year_rollover: {
         Args: { p_current_year: string; p_new_year: string }
         Returns: Json
@@ -11111,6 +11490,10 @@ export type Database = {
       odchody_tick_needed: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      osobni_udaje_uloz: {
+        Args: { p_dotaznik: Json; p_osobni: Json }
+        Returns: string[]
       }
       potvrdit_blok: {
         Args: {

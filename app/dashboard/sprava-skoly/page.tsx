@@ -62,7 +62,7 @@ const TILE_SECTIONS: { title: string; hrefs: string[] }[] = [
   },
   {
     title: 'Osobní a systém',
-    hrefs: ['/dashboard/pravidla/sprava', '/dashboard/muj-profil', '/dashboard/nastaveni'],
+    hrefs: ['/dashboard/zamestnanci', '/dashboard/pravidla/sprava', '/dashboard/muj-profil', '/dashboard/nastaveni'],
   },
 ]
 

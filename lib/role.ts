@@ -17,6 +17,9 @@ export const DOMOV_APP: Record<Role, string> = { skola: '/dashboard/dnes', rodic
 /** Parametr ?zdroj=app — appka otevřená z plochy. */
 export const ZDROJ_APP = 'app'
 
+/** Stránka nového zaměstnance během nástupu (modul Zaměstnanci F1). */
+export const NASTUP_CIL = '/nastup'
+
 /** Role podle části aplikace, kterou uživatel právě používá (null = mimo). */
 export function roleForPath(pathname: string): Role | null {
   if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) return 'skola'
@@ -52,7 +55,9 @@ export function safeNext(next: string | null | undefined): string | null {
  * Cíl po přihlášení. Pořadí:
  *   1) `next`, pokud vede do části, na kterou má uživatel právo,
  *   2) jediná role, kterou má,
- *   3) obě role → poslední použitá (cookie), výchozí Škola.
+ *   3) rozpracovaný nástup nového zaměstnance (a zatím není zaměstnanec) → /nastup,
+ *      i když je zároveň rodič (TRD Zaměstnanci F1 §11 bod 2),
+ *   4) jediná role / obě role → poslední použitá (cookie), výchozí Škola.
  * null = nemá žádnou roli (odhlásit).
  */
 export function cilPoPrihlaseni(o: {
@@ -62,11 +67,16 @@ export function cilPoPrihlaseni(o: {
   lastRole?: Role | null
   /** Otevřeno z appky na ploše → DOMOV_APP místo DOMOV. */
   app?: boolean
+  /** Má rozpracovaný nástup (zamestnanec_nastup ve stavu ≠ schvalen/zrusen). */
+  maNastup?: boolean
 }): string | null {
   const next = safeNext(o.next)
   const nextRole = next ? roleForPath(next) : null
   if (next && nextRole === 'skola' && o.isStaff) return next
   if (next && nextRole === 'rodic' && o.isGuardian) return next
+  if (o.maNastup && !o.isStaff) {
+    return next && (next === NASTUP_CIL || next.startsWith(`${NASTUP_CIL}/`)) ? next : NASTUP_CIL
+  }
   const domov = o.app ? DOMOV_APP : DOMOV
   if (o.isStaff && o.isGuardian) return domov[o.lastRole ?? 'skola']
   if (o.isStaff) return domov.skola

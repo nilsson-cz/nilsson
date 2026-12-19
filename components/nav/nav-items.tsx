@@ -625,6 +625,15 @@ export const NAV_ITEMS: NavItem[] = [
     tint: T.violet,
   },
   {
+    href: '/dashboard/zamestnanci',
+    label: 'Zaměstnanci',
+    icon: Icons.students,
+    roles: ['director'],
+    primaryFor: [],
+    desc: 'Nástup nového zaměstnance — pozvánka a osobní dotazník',
+    tint: T.teal,
+  },
+  {
     href: '/dashboard/sprava-skoly/uvazky',
     label: 'Úvazky v družině',
     icon: Icons.clipboard,

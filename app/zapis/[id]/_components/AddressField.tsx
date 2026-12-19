@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { validateEnrollmentAddress } from '@/app/actions/enrollment'
-import { countryOptions } from '@/lib/countries'
+import { countryOptions, type Country } from '@/lib/countries'
 import type { AdresaKandidat, ValidovanaAdresa } from '@/lib/enrollment/types'
 
 // app/zapis/[id]/_components/AddressField.tsx
@@ -33,6 +33,9 @@ interface AddressFieldProps {
   // Povolit zahraniční adresu (výběr země). Používá se jen u KONTAKTNÍ adresy;
   // trvalé bydliště je vždy ČR přes RÚIAN.
   allowForeign?: boolean
+  // Seznam zemí spočítaný na serveru. Intl.DisplayNames má v Node jiná data než
+  // prohlížeč → názvy se liší a SSR stránka hlásí hydration mismatch.
+  zeme?: Country[]
 }
 
 type OvenriState =
@@ -78,6 +81,7 @@ export default function AddressField({
   disabled = false,
   hint,
   allowForeign = false,
+  zeme,
 }: AddressFieldProps) {
   const [country, setCountry] = useState(value?.country ?? 'CZ')
   const [obec, setObec]   = useState(value?.obec ?? '')
@@ -88,7 +92,7 @@ export default function AddressField({
     value?.ruian_kod ? { kind: 'matched' } : { kind: 'idle' }
   )
 
-  const countries = useMemo(() => countryOptions(), [])
+  const countries = useMemo(() => zeme ?? countryOptions(), [zeme])
   const jeCr = country === 'CZ'
   const overeno = jeCr && value !== null && value.ruian_kod !== null && state.kind === 'matched'
 
@@ -310,7 +314,7 @@ export default function AddressField({
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <p className="font-medium">Adresu se nepodařilo najít v registru.</p>
           <p className="mt-0.5">
-            Zkontrolujte prosím obec, číslo a PSČ. U malých obcí zkuste do pole „Ulice"
+            Zkontrolujte prosím obec, číslo a PSČ. U malých obcí zkuste do pole „Ulice“
             zadat název místní části, nebo ho nechte prázdné.
           </p>
         </div>

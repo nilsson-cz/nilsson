@@ -2,7 +2,7 @@ import type { Json } from '@/types/database';
 
 export type BulletinPostType = 'message' | 'event';
 export type EmailEventType   = 'sent' | 'delivered' | 'bounced' | 'complained';
-export type EmailSourceType  = 'bulletin' | 'payment' | 'enrollment';
+export type EmailSourceType  = 'bulletin' | 'payment' | 'enrollment' | 'nastup';
 
 export interface BulletinPostRow {
   id:             string;
