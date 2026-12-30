@@ -8,6 +8,10 @@
 
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { odvodRokZapisuZDatumu } from './rok-zapisu'
+import {
+  druhyRodicUplnost, predskolniUplnost, spadovaUplnost,
+  type SpoluzastupceRadek, type Uplnost,
+} from './uplnost'
 import type { EnrollmentStav, EnrollmentTyp } from './types'
 
 // Rok zápisu: enrollment_applications ho jako sloupec nemá, odvozuje se
@@ -31,6 +35,10 @@ export interface EnrollmentListRow {
   spis_id: string | null
   rok_zapisu: number
   vlastnik_jmeno: string | null
+  // symboly v přehledu (lib/enrollment/uplnost.ts)
+  spadova: Uplnost
+  predskolni: Uplnost
+  druhy_rodic: Uplnost
 }
 
 export interface EnrollmentListFilters {
@@ -136,7 +144,7 @@ export async function getEnrollmentApplications(
   let query = supabase
     .from('enrollment_applications')
     .select(
-      'id, typ, stav, dite_jmeno, dite_prijmeni, datum_narozeni, created_at, spis_id'
+      'id, typ, stav, dite_jmeno, dite_prijmeni, datum_narozeni, created_at, spis_id, spadova_skola_zdroj, spadova_skola_izo, predchozi_skola_volba, predchozi_skola_izo, dosavadni_skola, druhy_zastupce_duvod'
     )
     .order('created_at', { ascending: false })
 
@@ -150,36 +158,50 @@ export async function getEnrollmentApplications(
   const { data, error } = await query
   if (error || !data) return []
 
-  let rows = (data as any[]).map((r) => ({
-    ...r,
-    rok_zapisu: odvodRokZapisuZDatumu(r.created_at as string),
-    vlastnik_jmeno: null as string | null,
-  })) as EnrollmentListRow[]
+  const zadosti = data
+    .map((r) => ({ ...r, rok_zapisu: odvodRokZapisuZDatumu(r.created_at) }))
+    .filter((r) => !filters.rokZapisu || filters.rokZapisu === 'all' || r.rok_zapisu === filters.rokZapisu)
+  if (zadosti.length === 0) return []
 
-  if (filters.rokZapisu && filters.rokZapisu !== 'all') {
-    rows = rows.filter((r) => r.rok_zapisu === filters.rokZapisu)
-  }
-
-  // Vlastník (jméno) — dotažení v druhém kroku, jen pro zobrazené řádky.
-  if (rows.length > 0) {
-    const ids = rows.map((r) => r.id)
-    const { data: guardians } = await supabase
+  // Zástupci a názvy spádových škol — dotažení v druhém kroku, jen pro zobrazené řádky.
+  const izoSpadove = [...new Set(zadosti.flatMap((r) => (r.spadova_skola_izo ? [r.spadova_skola_izo] : [])))]
+  const [{ data: guardians }, { data: skoly }] = await Promise.all([
+    supabase
       .from('enrollment_guardians')
-      .select('application_id, first_name, last_name')
-      .in('application_id', ids)
-      .eq('role_v_zadosti', 'vlastnik')
+      .select('application_id, role_v_zadosti, first_name, last_name, email, stav, pozvanka_odeslana_at')
+      .in('application_id', zadosti.map((r) => r.id))
+      .order('poradi', { ascending: true }),
+    izoSpadove.length > 0
+      ? supabase.from('skolsky_rejstrik').select('izo, nazev').in('izo', izoSpadove)
+      : Promise.resolve({ data: [] as { izo: string; nazev: string }[] }),
+  ])
 
-    const byApp = new Map<string, string>()
-    for (const g of (guardians as any[]) ?? []) {
-      byApp.set(
-        g.application_id,
-        [g.first_name, g.last_name].filter(Boolean).join(' ')
-      )
+  const vlastnik = new Map<string, string>()
+  const spoluzastupci = new Map<string, SpoluzastupceRadek[]>()
+  for (const g of guardians ?? []) {
+    if (g.role_v_zadosti === 'vlastnik') {
+      vlastnik.set(g.application_id, [g.first_name, g.last_name].filter(Boolean).join(' '))
+    } else {
+      spoluzastupci.set(g.application_id, [...(spoluzastupci.get(g.application_id) ?? []), g])
     }
-    rows = rows.map((r) => ({ ...r, vlastnik_jmeno: byApp.get(r.id) ?? null }))
   }
+  const nazevSkoly = new Map((skoly ?? []).map((s) => [s.izo, s.nazev]))
 
-  return rows
+  return zadosti.map((r) => ({
+    id: r.id,
+    typ: r.typ,
+    stav: r.stav,
+    dite_jmeno: r.dite_jmeno,
+    dite_prijmeni: r.dite_prijmeni,
+    datum_narozeni: r.datum_narozeni,
+    created_at: r.created_at,
+    spis_id: r.spis_id,
+    rok_zapisu: r.rok_zapisu,
+    vlastnik_jmeno: vlastnik.get(r.id) ?? null,
+    spadova: spadovaUplnost(r, nazevSkoly.get(r.spadova_skola_izo ?? '') ?? null),
+    predskolni: predskolniUplnost(r),
+    druhy_rodic: druhyRodicUplnost(r.druhy_zastupce_duvod, spoluzastupci.get(r.id) ?? []),
+  }))
 }
 
 // Počet žádostí čekajících na rozhodnutí — pro AlertsWidget na /dashboard.

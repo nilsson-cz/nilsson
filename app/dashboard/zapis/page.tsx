@@ -16,6 +16,7 @@ import {
   type EnrollmentListFilters,
 } from '@/lib/enrollment/dashboard-queries'
 import { STAV_LABELS, STAV_VARIANT, type EnrollmentStav, type EnrollmentTyp } from '@/lib/enrollment/types'
+import { UplnostLegenda, UplnostSymbol } from './_components/UplnostSymbol'
 import EnrollmentWindowPanel from './_components/EnrollmentWindowPanel'
 
 export const metadata = { title: 'Zápis/Přestup — IS Nilsson' }
@@ -139,7 +140,9 @@ export default async function ZapisDashboardPage({ searchParams }: PageProps) {
           Žádné žádosti neodpovídají zvolenému filtru.
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="space-y-3">
+        <UplnostLegenda />
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50 text-xs font-medium uppercase tracking-wide text-gray-500">
@@ -147,6 +150,9 @@ export default async function ZapisDashboardPage({ searchParams }: PageProps) {
                 <th className="px-4 py-3 text-left">Nar.</th>
                 <th className="px-4 py-3 text-left">Typ</th>
                 <th className="px-4 py-3 text-left">Stav</th>
+                <th className="px-2 py-3 text-center" title="Spádová škola">Spádová</th>
+                <th className="px-2 py-3 text-center" title="Předškolní vzdělávání (mateřská škola)">Předškolní</th>
+                <th className="px-2 py-3 whitespace-nowrap text-center" title="Druhý zákonný zástupce">2. rodič</th>
                 <th className="px-4 py-3 text-left">Podáno</th>
                 <th className="px-4 py-3 text-left">Vlastník</th>
                 <th className="px-4 py-3 text-left">eSSL spis</th>
@@ -159,12 +165,21 @@ export default async function ZapisDashboardPage({ searchParams }: PageProps) {
                   <td className="px-4 py-3 font-medium text-gray-900">
                     {r.dite_jmeno} {r.dite_prijmeni}
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{formatDate(r.datum_narozeni)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-gray-500">{formatDate(r.datum_narozeni)}</td>
                   <td className="px-4 py-3 text-gray-500">{r.typ === 'zapis' ? 'Zápis' : 'Přestup'}</td>
                   <td className="px-4 py-3">
                     <StavPill stav={r.stav} />
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{formatDate(r.created_at)}</td>
+                  <td className="px-2 py-3 text-center">
+                    <UplnostSymbol nazev="Spádová škola" uplnost={r.spadova} />
+                  </td>
+                  <td className="px-2 py-3 text-center">
+                    <UplnostSymbol nazev="Předškolní vzdělávání" uplnost={r.predskolni} />
+                  </td>
+                  <td className="px-2 py-3 text-center">
+                    <UplnostSymbol nazev="Druhý rodič" uplnost={r.druhy_rodic} />
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap text-gray-500">{formatDate(r.created_at)}</td>
                   <td className="px-4 py-3 text-gray-500">{r.vlastnik_jmeno ?? '—'}</td>
                   <td className="px-4 py-3">
                     {r.spis_id ? (
@@ -178,7 +193,7 @@ export default async function ZapisDashboardPage({ searchParams }: PageProps) {
                       <span className="text-gray-300">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 whitespace-nowrap text-right">
                     <Link
                       href={`/dashboard/zapis/${r.id}`}
                       className="text-orange-600 hover:underline font-medium"
@@ -190,6 +205,7 @@ export default async function ZapisDashboardPage({ searchParams }: PageProps) {
               ))}
             </tbody>
           </table>
+        </div>
         </div>
       )}
     </div>
