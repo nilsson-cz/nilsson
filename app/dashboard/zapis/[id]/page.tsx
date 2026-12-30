@@ -3,6 +3,7 @@
  * Server Component — director-only detail žádosti + zápis rozhodnutí.
  */
 
+import { druhyZastupceDuvodLabel } from '@/lib/enrollment/druhy-zastupce'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
@@ -215,7 +216,7 @@ export default async function ZapisDetailPage({
             />
           )}
           {app.vyzaduje_ppp && <Radek label="Vyžaduje" value="Doporučení PPP/SPC" />}
-          {app.vyzaduje_lekare && <Radek label="Vyžaduje" value="Doporučení dětského lékaře" />}
+          {app.vyzaduje_lekare && <Radek label="Vyžaduje" value="Doporučení odborného lékaře" />}
           {app.vyzaduje_specialistu && <Radek label="Vyžaduje" value="Doporučení specialisty / klin. psychologa" />}
           <Radek
             label="Doklad PPP"
@@ -279,6 +280,11 @@ export default async function ZapisDetailPage({
             <Radek label="Vztah" value={owner.pribuzensky_vztah} />
             <Radek label="E-mail" value={owner.email} />
             <Radek label="Telefon" value={owner.telefon} />
+          </div>
+        )}
+        {app.druhy_zastupce_duvod && (
+          <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1">
+            <Radek label="Druhý zástupce nepozván — prohlášení žadatele" value={druhyZastupceDuvodLabel(app.druhy_zastupce_duvod)} />
           </div>
         )}
         {coGuardians.length > 0 && (

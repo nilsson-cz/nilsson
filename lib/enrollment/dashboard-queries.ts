@@ -7,17 +7,12 @@
 // uvolnil.
 
 import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { odvodRokZapisuZDatumu } from './rok-zapisu'
 import type { EnrollmentStav, EnrollmentTyp } from './types'
 
-// ── Odvození "roku zápisu" z data podání ────────────────────────────────
-// Zrcadlí odvodRokZapisu() v app/actions/enrollment.ts, ale počítá se
-// z libovolného data (created_at žádosti), ne jen z "teď". Nutné, protože
-// enrollment_applications rok_zapisu jako sloupec nemá (viz konverzace).
-// Konvence: podání v září a později cílí na příští kalendářní rok.
-export function odvodRokZapisuZDatumu(datum: string | Date): number {
-  const d = typeof datum === 'string' ? new Date(datum) : datum
-  return d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear()
-}
+// Rok zápisu: enrollment_applications ho jako sloupec nemá, odvozuje se
+// z created_at — sdíleně s přihláškou rodiče.
+export { odvodRokZapisuZDatumu }
 
 export function aktualniRokZapisu(): number {
   return odvodRokZapisuZDatumu(new Date())
@@ -103,6 +98,9 @@ export interface EnrollmentApplicationDetail {
   spadova_skola_zdroj: string | null
   spadova_skola_navrh: string[]
   dite_trvale_bydliste_ruian_kod: string | null
+
+  // prohlášení k druhému zástupci (migrace 212)
+  druhy_zastupce_duvod: string | null
 
   created_at: string
 }

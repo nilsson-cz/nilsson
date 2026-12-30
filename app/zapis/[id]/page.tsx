@@ -53,7 +53,7 @@ export default async function ZapisDetailPage({
   // Ostatní zástupci (pro sekci "druhý zástupce")
   const { data: coGuardians } = await supabase
     .from('enrollment_guardians')
-    .select('id, first_name, last_name, email, stav, role_v_zadosti')
+    .select('id, first_name, last_name, email, stav, role_v_zadosti, pozvanka_odeslana_at')
     .eq('application_id', id)
     .neq('role_v_zadosti', 'vlastnik')
     .order('poradi', { ascending: true })

@@ -17,6 +17,8 @@ import type {
   SkolaZRejstriku,
 } from '@/lib/enrollment/types'
 import { predchoziSkolaUpdate, type PredchoziSkolaInput } from '@/lib/enrollment/predchozi-skola'
+import { odvodRokZapisuZDatumu } from '@/lib/enrollment/rok-zapisu'
+import { DRUHY_ZASTUPCE_CHYBI, jeDruhyZastupceDuvod, pozvankaOdesla, type DruhyZastupceDuvod } from '@/lib/enrollment/druhy-zastupce'
 import { navrhSpadoveSkoly, spadovaSkolaUpdate, type SpadovaSkolaInput } from '@/lib/enrollment/spadova-skola'
 
 // ---------------------------------------------------------------------------
@@ -34,23 +36,16 @@ async function requireUser() {
 }
 
 // ---------------------------------------------------------------------------
-// Odvození roku zápisu ze settings (okno_od), fallback dle aktuálního data.
-// rok_zapisu = kalendářní rok toho září, do kterého dítě nastupuje.
+// Rok zápisu žádosti — z data jejího založení (viz lib/enrollment/rok-zapisu.ts).
 // ---------------------------------------------------------------------------
 
-async function odvodRokZapisu(supabase: any): Promise<number> {
+async function rokZapisuZadosti(supabase: any, appId: string): Promise<number> {
   const { data } = await supabase
-    .from('enrollment_settings')
-    .select('okno_od')
-    .eq('id', 1)
+    .from('enrollment_applications')
+    .select('created_at')
+    .eq('id', appId)
     .maybeSingle()
-
-  if (data?.okno_od) {
-    return new Date(data.okno_od as string).getFullYear()
-  }
-  const now = new Date()
-  // Po zahájení šk. roku (září+) míří zápis na příští rok.
-  return now.getMonth() >= 8 ? now.getFullYear() + 1 : now.getFullYear()
+  return odvodRokZapisuZDatumu((data?.created_at as string | undefined) ?? new Date())
 }
 
 // ---------------------------------------------------------------------------
@@ -143,14 +138,14 @@ export async function navrhniSpadovouSkolu(
 // 3) Věková klasifikace (enrollment_classify_age, migrace 037)
 // ---------------------------------------------------------------------------
 
-export async function classifyEnrollmentAge(input: {
+export async function classifyEnrollmentAge(appId: string, input: {
   datum_narozeni: string
   melo_odklad: boolean
 }): Promise<EnrollmentResult<VekovaKlasifikace>> {
   const { supabase, user } = await requireUser()
   if (!user) return { success: false, error: 'Nejste přihlášeni.' }
 
-  const rokZapisu = await odvodRokZapisu(supabase)
+  const rokZapisu = await rokZapisuZadosti(supabase, appId)
   const skolniRokZacatek = `${rokZapisu}-09-01`
 
   const { data, error } = await supabase.rpc(
@@ -281,7 +276,7 @@ export async function saveEnrollmentDite(
   }
 
   // Věková klasifikace (uloží se spolu s daty)
-  const rokZapisu = await odvodRokZapisu(supabase)
+  const rokZapisu = await rokZapisuZadosti(supabase, appId)
   const { data: klas } = await supabase.rpc('enrollment_classify_age', {
     p_datum_narozeni: input.datum_narozeni,
     p_melo_odklad: input.melo_odklad,
@@ -581,6 +576,12 @@ export async function inviteEnrollmentSecondGuardian(
     return { success: false, error: 'Pozvánku se nepodařilo vytvořit.' }
   }
 
+  // Pozvaný zástupce ruší případné dřívější prohlášení, že ho pozvat nelze.
+  await supabase
+    .from('enrollment_applications')
+    .update({ druhy_zastupce_duvod: null, druhy_zastupce_prohlaseno_at: null })
+    .eq('id', appId)
+
   // Odeslání e-mailu (idempotentní; při selhání řádek zástupce zůstává)
   let emailStatus: 'sent' | 'skipped' = 'skipped'
   try {
@@ -593,6 +594,66 @@ export async function inviteEnrollmentSecondGuardian(
 
   revalidatePath(`/zapis/${appId}`)
   return { success: true, data: { guardianId: guardianId as string, emailStatus } }
+}
+
+// Opakované odeslání pozvánky, která napoprvé neodešla.
+export async function resendEnrollmentInvite(
+  appId: string,
+  guardianId: string,
+): Promise<EnrollmentResult> {
+  const { supabase, user } = await requireUser()
+  if (!user) return { success: false, error: 'Nejste přihlášeni.' }
+
+  const guard = await assertOwnerEditable(supabase, user.id, appId)
+  if (!guard.ok) return { success: false, error: guard.error }
+
+  const { data: g } = await supabase
+    .from('enrollment_guardians')
+    .select('id, stav, pozvanka_odeslana_at')
+    .eq('id', guardianId)
+    .eq('application_id', appId)
+    .eq('role_v_zadosti', 'spoluzastupce')
+    .maybeSingle()
+  if (!g) return { success: false, error: 'Pozvaný zástupce nenalezen.' }
+
+  if (!pozvankaOdesla(g)) {
+    try {
+      await sendGuardianInvite(g.id)
+    } catch (e) {
+      console.error('[enrollment] opakovaná pozvánka: e-mail se nepodařilo odeslat:', e)
+      return { success: false, error: 'Pozvánku se nepodařilo odeslat. Zkontrolujte e-mail nebo to zkuste později.' }
+    }
+  }
+
+  revalidatePath(`/zapis/${appId}`)
+  return { success: true }
+}
+
+// Prohlášení, proč druhého zástupce nelze pozvat (null = zrušit prohlášení).
+export async function saveDruhyZastupceDuvod(
+  appId: string,
+  duvod: DruhyZastupceDuvod | null,
+): Promise<EnrollmentResult> {
+  const { supabase, user } = await requireUser()
+  if (!user) return { success: false, error: 'Nejste přihlášeni.' }
+
+  const guard = await assertOwnerEditable(supabase, user.id, appId)
+  if (!guard.ok) return { success: false, error: guard.error }
+  if (duvod !== null && !jeDruhyZastupceDuvod(duvod)) {
+    return { success: false, error: 'Neplatný důvod.' }
+  }
+
+  const { error } = await supabase
+    .from('enrollment_applications')
+    .update({
+      druhy_zastupce_duvod: duvod,
+      druhy_zastupce_prohlaseno_at: duvod ? new Date().toISOString() : null,
+    })
+    .eq('id', appId)
+  if (error) return { success: false, error: 'Prohlášení se nepodařilo uložit.' }
+
+  revalidatePath(`/zapis/${appId}`)
+  return { success: true }
 }
 
 // ---------------------------------------------------------------------------
@@ -657,6 +718,18 @@ export async function submitEnrollmentApplication(
 
   if (chibiHasItems(chybi)) {
     return { success: false, error: `Před odesláním doplňte: ${chybi.join(', ')}.` }
+  }
+
+  // Druhý zástupce: odeslaná pozvánka, nebo prohlášení, proč ho pozvat nelze.
+  if (!jeDruhyZastupceDuvod(app.druhy_zastupce_duvod)) {
+    const { data: spoluzastupci } = await supabase
+      .from('enrollment_guardians')
+      .select('stav, pozvanka_odeslana_at')
+      .eq('application_id', appId)
+      .eq('role_v_zadosti', 'spoluzastupce')
+    if (!(spoluzastupci ?? []).some(pozvankaOdesla)) {
+      return { success: false, error: DRUHY_ZASTUPCE_CHYBI }
+    }
   }
 
   // Založit eSSL spis + dokument žádosti; RPC nastaví stav na 'k_rozhodnuti'.

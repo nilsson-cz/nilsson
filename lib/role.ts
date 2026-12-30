@@ -20,6 +20,9 @@ export const ZDROJ_APP = 'app'
 /** Stránka nového zaměstnance během nástupu (modul Zaměstnanci F1). */
 export const NASTUP_CIL = '/nastup'
 
+/** Zápis/přestup — rodič s přihláškou, který ještě není v evidenci školy. */
+export const ZAPIS_CIL = '/zapis'
+
 /** Role podle části aplikace, kterou uživatel právě používá (null = mimo). */
 export function roleForPath(pathname: string): Role | null {
   if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) return 'skola'
@@ -58,7 +61,9 @@ export function safeNext(next: string | null | undefined): string | null {
  *   3) rozpracovaný nástup nového zaměstnance (a zatím není zaměstnanec) → /nastup,
  *      i když je zároveň rodič (TRD Zaměstnanci F1 §11 bod 2),
  *   4) jediná role / obě role → poslední použitá (cookie), výchozí Škola.
- * null = nemá žádnou roli (odhlásit).
+ *   5) žádná role, ale má přihlášku k zápisu/přestupu → /zapis.
+ * `next` do /zapis platí pro každého, kdo přihlášku má (i zaměstnance a rodiče).
+ * null = nemá žádnou roli ani přihlášku (odhlásit).
  */
 export function cilPoPrihlaseni(o: {
   isStaff: boolean
@@ -69,11 +74,14 @@ export function cilPoPrihlaseni(o: {
   app?: boolean
   /** Má rozpracovaný nástup (zamestnanec_nastup ve stavu ≠ schvalen/zrusen). */
   maNastup?: boolean
+  /** Je vlastník nebo připojený spoluzástupce žádosti o zápis/přestup. */
+  maPrihlasku?: boolean
 }): string | null {
   const next = safeNext(o.next)
   const nextRole = next ? roleForPath(next) : null
   if (next && nextRole === 'skola' && o.isStaff) return next
   if (next && nextRole === 'rodic' && o.isGuardian) return next
+  if (next && o.maPrihlasku && /^\/zapis(?:[/?#]|$)/.test(next)) return next
   if (o.maNastup && !o.isStaff) {
     return next && (next === NASTUP_CIL || next.startsWith(`${NASTUP_CIL}/`)) ? next : NASTUP_CIL
   }
@@ -81,5 +89,6 @@ export function cilPoPrihlaseni(o: {
   if (o.isStaff && o.isGuardian) return domov[o.lastRole ?? 'skola']
   if (o.isStaff) return domov.skola
   if (o.isGuardian) return domov.rodic
+  if (o.maPrihlasku) return ZAPIS_CIL
   return null
 }

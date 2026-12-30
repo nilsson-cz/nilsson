@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { inviteEnrollmentSecondGuardian } from '@/app/actions/enrollment'
+import { inviteEnrollmentSecondGuardian, resendEnrollmentInvite } from '@/app/actions/enrollment'
 import { ZASTUPCE_ROLE_OPTIONS } from '@/lib/enrollment/types'
+import { pozvankaOdesla } from '@/lib/enrollment/druhy-zastupce'
 
 export interface CoGuardian {
   id: string
@@ -11,6 +12,7 @@ export interface CoGuardian {
   last_name: string | null
   email: string
   stav: 'pozvan' | 'zaregistrovan' | 'potvrzeno'
+  pozvanka_odeslana_at: string | null
 }
 
 const STAV_LABEL: Record<CoGuardian['stav'], string> = {
@@ -55,16 +57,22 @@ export default function SecondGuardianInvite({
         email, first_name: firstName, last_name: lastName, pribuzensky_vztah: vztah || undefined,
       })
       if (res.success) {
-        setInfo(
-          res.data.emailStatus === 'sent'
-            ? 'Pozvánka odeslána e-mailem.'
-            : 'Zástupce přidán. Pozvánku se ale nepodařilo odeslat e-mailem — zkuste to prosím znovu později.'
-        )
+        if (res.data.emailStatus === 'sent') setInfo('Pozvánka odeslána e-mailem.')
+        else setError('Pozvánku se nepodařilo odeslat e-mailem. Zkuste ji u zástupce poslat znovu, nebo pozvěte jiný e-mail.')
         setEmail(''); setFirstName(''); setLastName(''); setVztah(''); setOpen(false)
         router.refresh()
       } else {
         setError(res.error)
       }
+    })
+  }
+
+  function poslatZnovu(guardianId: string) {
+    setError(null); setInfo(null)
+    startTransition(async () => {
+      const res = await resendEnrollmentInvite(appId, guardianId)
+      if (res.success) { setInfo('Pozvánka odeslána e-mailem.'); router.refresh() }
+      else setError(res.error)
     })
   }
 
@@ -80,9 +88,21 @@ export default function SecondGuardianInvite({
                 </p>
                 <p className="text-xs text-(--portal-text-subtle)">{g.email}</p>
               </div>
-              <span className={`portal-pill portal-pill-${STAV_VARIANT[g.stav]}`}>
-                {STAV_LABEL[g.stav]}
-              </span>
+              {pozvankaOdesla(g) ? (
+                <span className={`portal-pill portal-pill-${STAV_VARIANT[g.stav]}`}>
+                  {STAV_LABEL[g.stav]}
+                </span>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <span className="portal-pill portal-pill-danger">Pozvánka neodešla</span>
+                  <button
+                    type="button" onClick={() => poslatZnovu(g.id)} disabled={isPending}
+                    className="text-sm font-medium text-(--portal-accent) hover:opacity-80 disabled:opacity-50"
+                  >
+                    {isPending ? 'Odesílám…' : 'Poslat znovu'}
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -91,6 +111,12 @@ export default function SecondGuardianInvite({
       {info && (
         <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
           {info}
+        </div>
+      )}
+
+      {!open && error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
         </div>
       )}
 

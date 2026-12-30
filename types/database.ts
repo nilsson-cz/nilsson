@@ -2264,6 +2264,8 @@ export type Database = {
           dite_trvale_bydliste_ulice: string | null
           dite_trvale_bydliste_validated_at: string
           dosavadni_skola: string | null
+          druhy_zastupce_duvod: string | null
+          druhy_zastupce_prohlaseno_at: string | null
           id: string
           individualni_vzdelavani: boolean | null
           jsou_zastupci_rodice: boolean | null
@@ -2335,6 +2337,8 @@ export type Database = {
           dite_trvale_bydliste_ulice?: string | null
           dite_trvale_bydliste_validated_at: string
           dosavadni_skola?: string | null
+          druhy_zastupce_duvod?: string | null
+          druhy_zastupce_prohlaseno_at?: string | null
           id?: string
           individualni_vzdelavani?: boolean | null
           jsou_zastupci_rodice?: boolean | null
@@ -2400,6 +2404,8 @@ export type Database = {
           dite_trvale_bydliste_ulice?: string | null
           dite_trvale_bydliste_validated_at?: string
           dosavadni_skola?: string | null
+          druhy_zastupce_duvod?: string | null
+          druhy_zastupce_prohlaseno_at?: string | null
           id?: string
           individualni_vzdelavani?: boolean | null
           jsou_zastupci_rodice?: boolean | null

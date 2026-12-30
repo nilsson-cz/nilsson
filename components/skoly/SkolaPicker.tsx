@@ -96,7 +96,24 @@ export default function SkolaPicker({
 
       {value.volba === 'nenalezeno' && (
         <div>
-          <label className={labelClass}>Název a obec školy <span className="text-red-500">*</span></label>
+          {jeMs && (
+            <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 space-y-2">
+              <p className="font-semibold">Chodí dítě do dětské skupiny, lesního klubu nebo podobného zařízení?</p>
+              <p>
+                Taková zařízení v seznamu nenajdete, protože nejsou mateřskou školou zapsanou v rejstříku.
+                Dítě v posledním roce před školou je pak obvykle formálně zapsané v některé mateřské škole
+                k <strong>individuálnímu (domácímu) vzdělávání</strong> a dochází tam jen na přezkoušení.
+              </p>
+              <p>
+                <strong>Uveďte prosím tuto mateřskou školu, ne dětskou skupinu.</strong>{' '}
+                <button type="button" onClick={() => setVolba('rejstrik')} className="font-medium underline">
+                  Vyhledat mateřskou školu v seznamu
+                </button>
+              </p>
+              <p>Název vypište ručně jen tehdy, když v seznamu není ani ona.</p>
+            </div>
+          )}
+          <label className={labelClass}>{jeMs ? 'Název a obec mateřské školy' : 'Název a obec školy'} <span className="text-red-500">*</span></label>
           <input type="text" value={value.nazev} onChange={(e) => onChange({ ...value, nazev: e.target.value })} className={inputClass} />
           <p className="mt-1 text-xs text-gray-500">Škola ji v rejstříku dohledá sama.</p>
         </div>

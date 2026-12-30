@@ -4,12 +4,14 @@ import { useState, useTransition, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import AddressField from './AddressField'
 import SecondGuardianInvite, { type CoGuardian } from './SecondGuardianInvite'
+import DruhyZastupceDuvodPicker from './DruhyZastupceDuvodPicker'
 import SkolaPicker from '@/components/skoly/SkolaPicker'
 import SpadovaSkolaPicker from './SpadovaSkolaPicker'
 import {
   saveEnrollmentDite,
   saveEnrollmentDiteAdresa,
   saveEnrollmentOwner,
+  saveDruhyZastupceDuvod,
   submitEnrollmentApplication,
   classifyEnrollmentAge,
   confirmPrilisMlade,
@@ -26,6 +28,12 @@ import {
   type SpadovaSkola,
   type SpadovaSkolaZdroj,
 } from '@/lib/enrollment/types'
+import {
+  DRUHY_ZASTUPCE_CHYBI,
+  druhyZastupceDuvodLabel,
+  pozvankaOdesla,
+  type DruhyZastupceDuvod,
+} from '@/lib/enrollment/druhy-zastupce'
 import { countryName } from '@/lib/countries'
 import { zkontrolujRodneCislo, pohlaviZRodnehoCisla, jeCeskeObcanstvi } from '@/lib/rodne-cislo'
 
@@ -81,6 +89,8 @@ interface AppData {
   // spádová škola (jen zápis, migrace 146)
   spadova_skola_izo: string | null
   spadova_skola_zdroj: string | null
+  // prohlášení k druhému zástupci (migrace 212)
+  druhy_zastupce_duvod: string | null
 }
 
 interface OwnerData {
@@ -266,6 +276,12 @@ export default function EnrollmentWizard({
     !!owner.address_kontaktni_obec
   )
 
+  // Druhý zástupce: odeslaná pozvánka, nebo prohlášený důvod.
+  const pozvankaOk = coGuardians.some(pozvankaOdesla)
+  const [druhyDuvod, setDruhyDuvod] = useState<DruhyZastupceDuvod | null>(
+    app.druhy_zastupce_duvod as DruhyZastupceDuvod | null
+  )
+
   // ── Živá věková klasifikace (pro sekci Zdraví) ───────────────────────
   const [klas, setKlas] = useState<VekovaKlasifikace | null>(
     app.vekova_kategorie
@@ -283,11 +299,11 @@ export default function EnrollmentWizard({
   useEffect(() => {
     if (!jePrestup && dite.datum_narozeni) {
       let cancelled = false
-      classifyEnrollmentAge({ datum_narozeni: dite.datum_narozeni, melo_odklad: dite.melo_odklad })
+      classifyEnrollmentAge(app.id, { datum_narozeni: dite.datum_narozeni, melo_odklad: dite.melo_odklad })
         .then((res) => { if (!cancelled && res.success) setKlas(res.data) })
       return () => { cancelled = true }
     }
-  }, [dite.datum_narozeni, dite.melo_odklad, jePrestup])
+  }, [app.id, dite.datum_narozeni, dite.melo_odklad, jePrestup])
 
   // ── Uložení aktuálního kroku ─────────────────────────────────────────
 
@@ -347,6 +363,9 @@ export default function EnrollmentWizard({
             ? { obec: ownerKontaktni.obec, ulice: ownerKontaktni.ulice, cislo: ownerKontaktni.cislo, psc: ownerKontaktni.psc, ruian_kod: ownerKontaktni.ruian_kod, country: ownerKontaktni.country }
             : null,
         })
+      } else if (step.id === 'druhy') {
+        if (!pozvankaOk && !druhyDuvod) { setError(DRUHY_ZASTUPCE_CHYBI); return }
+        res = await saveDruhyZastupceDuvod(app.id, pozvankaOk ? null : druhyDuvod)
       }
 
       if (!res.success) { setError(res.error ?? 'Uložení selhalo.'); return }
@@ -439,18 +458,20 @@ export default function EnrollmentWizard({
             <div>
               <h2 className="text-base font-semibold text-(--portal-text)">Druhý zákonný zástupce</h2>
               <p className="text-sm text-(--portal-text-muted) mt-1">
-                Volitelné. Můžete pozvat druhého zákonného zástupce, aby žádost potvrdil.
-                Pokračovat můžete i bez čekání na jeho potvrzení.
+                O vzdělávání dítěte rozhodují oba zákonní zástupci společně. Pošlete proto
+                druhému zástupci pozvánku, aby žádost potvrdil. Na jeho potvrzení čekat
+                nemusíte, bez odeslané pozvánky ale žádost odeslat nelze.
               </p>
             </div>
             <SecondGuardianInvite appId={app.id} coGuardians={coGuardians} />
+            {!pozvankaOk && <DruhyZastupceDuvodPicker value={druhyDuvod} onChange={setDruhyDuvod} />}
           </div>
         )}
         {step.id === 'rekap' && (
           <StepRekap
             dite={dite} zdravi={zdravi} trvale={trvale} bydliJinde={bydliJinde} kontaktni={kontaktni}
             ownerForm={ownerForm} ownerAdr={ownerAdr} jePrestup={jePrestup} prestup={prestup} skola={skola} spadova={spadova}
-            coGuardians={coGuardians} klas={klas}
+            coGuardians={coGuardians} klas={klas} druhyDuvod={pozvankaOk ? null : druhyDuvod}
             prilisMlade={!jePrestup && klas?.vekova_kategorie === 'prilis_mlade' && !prilisMladePotvrzeno}
           />
         )}
@@ -638,7 +659,7 @@ function StepZdravi({ zdravi, setZdravi, jePrestup, klas, prilisMladePotvrzeno, 
 function VekovaInfo({ klas, prilisMladePotvrzeno, onPotvrdit }: { klas: VekovaKlasifikace; prilisMladePotvrzeno: boolean; onPotvrdit: () => void }) {
   const pozadavky: string[] = []
   if (klas.vyzaduje_ppp) pozadavky.push('doporučení pedagogicko-psychologické poradny (PPP/SPC)')
-  if (klas.vyzaduje_lekare) pozadavky.push('doporučení dětského lékaře')
+  if (klas.vyzaduje_lekare) pozadavky.push('doporučení odborného lékaře')
   if (klas.vyzaduje_specialistu) pozadavky.push('doporučení odborného lékaře / klinického psychologa')
 
   const jePrilisMlade = klas.vekova_kategorie === 'prilis_mlade'
@@ -807,7 +828,7 @@ function skolaRekap(s: PredchoziSkola): string {
   }
 }
 
-function StepRekap({ dite, zdravi, trvale, bydliJinde, kontaktni, ownerForm, ownerAdr, jePrestup, prestup, skola, spadova, coGuardians, prilisMlade }: any) {
+function StepRekap({ dite, zdravi, trvale, bydliJinde, kontaktni, ownerForm, ownerAdr, jePrestup, prestup, skola, spadova, coGuardians, druhyDuvod, prilisMlade }: any) {
   return (
     <div className="space-y-5">
       <h2 className="text-base font-semibold text-(--portal-text)">Rekapitulace a odeslání</h2>
@@ -840,12 +861,13 @@ function StepRekap({ dite, zdravi, trvale, bydliJinde, kontaktni, ownerForm, own
             <Radek label="Datum přestupu" value={prestup.prestup_k_datu} />
           </div>
         )}
-        {coGuardians.length > 0 && (
+        {(coGuardians.length > 0 || druhyDuvod) && (
           <div className="px-4 py-3">
             <p className="text-xs font-medium text-(--portal-text-subtle) uppercase tracking-wide mb-1">Druhý zástupce</p>
             {coGuardians.map((g: CoGuardian) => (
-              <Radek key={g.id} label={g.email} value={g.stav === 'potvrzeno' ? 'Potvrzeno' : 'Pozván'} />
+              <Radek key={g.id} label={g.email} value={g.stav === 'potvrzeno' ? 'Potvrzeno' : pozvankaOdesla(g) ? 'Pozván' : 'Pozvánka neodešla'} />
             ))}
+            {druhyDuvod && <Radek label="Nepozván, protože" value={druhyZastupceDuvodLabel(druhyDuvod)} />}
           </div>
         )}
       </div>
