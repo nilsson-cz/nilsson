@@ -17,10 +17,19 @@ export default function EnrollmentWindowPanel({
   initialOtevren,
   initialOknoOd,
   initialOknoDo,
+  initialTerminZapisu,
+  initialTerminNahlizeni,
+  initialTerminSeznamu,
+  uzavreno,
 }: {
   initialOtevren: boolean
   initialOknoOd: string | null
   initialOknoDo: string | null
+  initialTerminZapisu: string | null
+  initialTerminNahlizeni: string | null
+  initialTerminSeznamu: string | null
+  /** nevratně uzavřeno (migrace 213) — otevřít už nejde, termíny upravit ano */
+  uzavreno: boolean
 }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -28,10 +37,17 @@ export default function EnrollmentWindowPanel({
   const [otevren, setOtevren] = useState(initialOtevren)
   const [oknoOd, setOknoOd] = useState(initialOknoOd ?? '')
   const [oknoDo, setOknoDo] = useState(initialOknoDo ?? '')
+  const [terminZapisu, setTerminZapisu] = useState(initialTerminZapisu ?? '')
+  const [terminNahlizeni, setTerminNahlizeni] = useState(initialTerminNahlizeni ?? '')
+  const [terminSeznamu, setTerminSeznamu] = useState(initialTerminSeznamu ?? '')
   const [error, setError] = useState<string | null>(null)
 
   function zacitEditaci() {
     setError(null)
+    if (uzavreno) {
+      setEditing(true)
+      return
+    }
     // Přepínáme ze zavřeno → otevřeno a nejsou vyplněná (nebo jsou v minulosti)
     // rozumná data → defaultně nastavit dnes → +2 měsíce.
     const dnes = new Date()
@@ -57,6 +73,9 @@ export default function EnrollmentWindowPanel({
         zapisOtevren: otevren,
         oknoOd: oknoOd || null,
         oknoDo: oknoDo || null,
+        terminZapisu: terminZapisu || null,
+        terminNahlizeni: terminNahlizeni || null,
+        terminSeznamu: terminSeznamu || null,
       })
       if (!res.success) {
         setError(res.error)
@@ -71,6 +90,9 @@ export default function EnrollmentWindowPanel({
     setOtevren(initialOtevren)
     setOknoOd(initialOknoOd ?? '')
     setOknoDo(initialOknoDo ?? '')
+    setTerminZapisu(initialTerminZapisu ?? '')
+    setTerminNahlizeni(initialTerminNahlizeni ?? '')
+    setTerminSeznamu(initialTerminSeznamu ?? '')
     setEditing(false)
     setError(null)
   }
@@ -98,13 +120,14 @@ export default function EnrollmentWindowPanel({
             onClick={zacitEditaci}
             className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
           >
-            Upravit okno zápisu
+            {uzavreno ? 'Upravit termíny' : 'Upravit okno a termíny'}
           </button>
         )}
       </div>
 
       {editing && (
         <div className="space-y-3 pt-3 border-t border-gray-100">
+          {!uzavreno && (
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input
               type="checkbox"
@@ -115,6 +138,7 @@ export default function EnrollmentWindowPanel({
             Zápis je otevřený (rodiče mohou podávat žádosti o zápis do 1. ročníku —
             přestup jde podat vždy, bez ohledu na tento přepínač)
           </label>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm text-gray-600">
@@ -132,6 +156,35 @@ export default function EnrollmentWindowPanel({
                 type="date"
                 value={oknoDo}
                 onChange={(e) => setOknoDo(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-1.5 text-sm"
+              />
+            </label>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="text-sm text-gray-600">
+              Den zápisu
+              <input
+                type="date"
+                value={terminZapisu}
+                onChange={(e) => setTerminZapisu(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-1.5 text-sm"
+              />
+            </label>
+            <label className="text-sm text-gray-600">
+              Nahlížení do spisu
+              <input
+                type="date"
+                value={terminNahlizeni}
+                onChange={(e) => setTerminNahlizeni(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-1.5 text-sm"
+              />
+            </label>
+            <label className="text-sm text-gray-600">
+              Zveřejnění seznamu
+              <input
+                type="date"
+                value={terminSeznamu}
+                onChange={(e) => setTerminSeznamu(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-1.5 text-sm"
               />
             </label>

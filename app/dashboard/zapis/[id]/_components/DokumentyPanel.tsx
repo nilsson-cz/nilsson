@@ -19,6 +19,7 @@ export interface DokumentyPrefill {
   cilovySkolniRok: string
   datumNastupuText: string
   skolniRok: string
+  oduvodneniNeprijeti: string
   zastaveniDuvod: 'zpetvzeti' | 'bezpredmetna'
 }
 
@@ -301,7 +302,7 @@ function NeprijetiRadek({
 }) {
   const [otevreno, setOtevreno] = useState(false)
   const [skolniRok, setSkolniRok] = useState(prefill.skolniRok)
-  const [oduvodneni, setOduvodneni] = useState('')
+  const [oduvodneni, setOduvodneni] = useState(prefill.oduvodneniNeprijeti)
   const [prilohy, setPrilohy] = useState('žádné')
   const [chyba, setChyba] = useState<string | null>(null)
 

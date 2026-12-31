@@ -286,6 +286,7 @@ export async function POST(
         : null
       const znacka = app.spis_id ? await spisovaZnacka(supabase, app.spis_id) : null
       pdf = await renderPrijetiPdf({
+        typ: app.typ,
         zz_jmeno: zaklad.zz_jmeno,
         zz_adresa_radky: zaklad.zz_adresa_radky,
         zz_adresa_doruceni: zzAdresaRadky(owner).join(', '),

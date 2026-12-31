@@ -38,6 +38,7 @@ export async function GET(request: NextRequest) {
   const rows = await getEnrollmentCsvData(rok)
 
   const header = [
+    'Registrační číslo',
     'Jméno dítěte',
     'Příjmení dítěte',
     'Datum narození',
@@ -52,6 +53,7 @@ export async function GET(request: NextRequest) {
   for (const r of rows) {
     lines.push(
       [
+        r.registracni_cislo,
         csvEscape(r.dite_jmeno),
         csvEscape(r.dite_prijmeni),
         r.datum_narozeni,

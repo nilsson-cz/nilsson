@@ -2287,6 +2287,8 @@ export type Database = {
             | null
           prestup_k_datu: string | null
           prilis_mlade_potvrzeno: boolean
+          registracni_cislo: string | null
+          registracni_cislo_email_at: string | null
           rodne_cislo: string | null
           soucasna_skola: string | null
           soucasna_trida: string | null
@@ -2360,6 +2362,8 @@ export type Database = {
             | null
           prestup_k_datu?: string | null
           prilis_mlade_potvrzeno?: boolean
+          registracni_cislo?: string | null
+          registracni_cislo_email_at?: string | null
           rodne_cislo?: string | null
           soucasna_skola?: string | null
           soucasna_trida?: string | null
@@ -2427,6 +2431,8 @@ export type Database = {
             | null
           prestup_k_datu?: string | null
           prilis_mlade_potvrzeno?: boolean
+          registracni_cislo?: string | null
+          registracni_cislo_email_at?: string | null
           rodne_cislo?: string | null
           soucasna_skola?: string | null
           soucasna_trida?: string | null
@@ -2479,6 +2485,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "enrollment_applications_registracni_cislo_fkey"
+            columns: ["registracni_cislo"]
+            isOneToOne: true
+            referencedRelation: "enrollment_cisla_zasoba"
+            referencedColumns: ["cislo"]
+          },
+          {
             foreignKeyName: "enrollment_applications_spis_id_fkey"
             columns: ["spis_id"]
             isOneToOne: false
@@ -2493,6 +2506,71 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      enrollment_body: {
+        Row: {
+          application_id: string
+          clen_id: string
+          grafomotorika: number
+          komunikace: number
+          matematika: number
+          pozornost: number
+          samostatnost: number
+          socialni: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          clen_id: string
+          grafomotorika: number
+          komunikace: number
+          matematika: number
+          pozornost: number
+          samostatnost: number
+          socialni: number
+          updated_at?: string
+        }
+        Update: {
+          application_id?: string
+          clen_id?: string
+          grafomotorika?: number
+          komunikace?: number
+          matematika?: number
+          pozornost?: number
+          samostatnost?: number
+          socialni?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrollment_body_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "enrollment_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollment_body_clen_id_fkey"
+            columns: ["clen_id"]
+            isOneToOne: false
+            referencedRelation: "enrollment_komise"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      enrollment_cisla_zasoba: {
+        Row: {
+          cislo: string
+        }
+        ComputedFields: never
+        Insert: {
+          cislo: string
+        }
+        Update: {
+          cislo?: string
+        }
+        Relationships: []
       }
       enrollment_decisions: {
         Row: {
@@ -2665,6 +2743,132 @@ export type Database = {
           },
         ]
       }
+      enrollment_hodnoceni: {
+        Row: {
+          application_id: string
+          los: number | null
+          navrh: Database["public"]["Enums"]["enrollment_rozhodnuti"] | null
+          sourozenec: boolean
+          updated_at: string
+          vzdalenost: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          los?: number | null
+          navrh?: Database["public"]["Enums"]["enrollment_rozhodnuti"] | null
+          sourozenec?: boolean
+          updated_at?: string
+          vzdalenost?: number | null
+        }
+        Update: {
+          application_id?: string
+          los?: number | null
+          navrh?: Database["public"]["Enums"]["enrollment_rozhodnuti"] | null
+          sourozenec?: boolean
+          updated_at?: string
+          vzdalenost?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrollment_hodnoceni_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: true
+            referencedRelation: "enrollment_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      enrollment_komise: {
+        Row: {
+          created_at: string
+          hodnoti: boolean
+          id: string
+          jmeno: string
+          rok_zapisu: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hodnoti?: boolean
+          id?: string
+          jmeno: string
+          rok_zapisu: number
+        }
+        Update: {
+          created_at?: string
+          hodnoti?: boolean
+          id?: string
+          jmeno?: string
+          rok_zapisu?: number
+        }
+        Relationships: []
+      }
+      enrollment_komise_log: {
+        Row: {
+          akce: string
+          detail: NonNullable<Json>
+          id: number
+          kdo: string | null
+          kdy: string
+          rok_zapisu: number
+        }
+        ComputedFields: never
+        Insert: {
+          akce: string
+          detail?: NonNullable<Json>
+          id?: never
+          kdo?: string | null
+          kdy?: string
+          rok_zapisu: number
+        }
+        Update: {
+          akce?: string
+          detail?: NonNullable<Json>
+          id?: never
+          kdo?: string | null
+          kdy?: string
+          rok_zapisu?: number
+        }
+        Relationships: []
+      }
+      enrollment_komise_vztahy: {
+        Row: {
+          application_id: string
+          clen_id: string
+          created_at: string
+          duvod: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          clen_id: string
+          created_at?: string
+          duvod: string
+        }
+        Update: {
+          application_id?: string
+          clen_id?: string
+          created_at?: string
+          duvod?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrollment_komise_vztahy_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "enrollment_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollment_komise_vztahy_clen_id_fkey"
+            columns: ["clen_id"]
+            isOneToOne: false
+            referencedRelation: "enrollment_komise"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       enrollment_legal_rules: {
         Row: {
           created_at: string
@@ -2693,11 +2897,58 @@ export type Database = {
         }
         Relationships: []
       }
+      enrollment_rizeni: {
+        Row: {
+          dokument_id: string | null
+          los_pritomni: string | null
+          losovano_at: string | null
+          protokol_at: string | null
+          rok_zapisu: number
+          zverejneno_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          dokument_id?: string | null
+          los_pritomni?: string | null
+          losovano_at?: string | null
+          protokol_at?: string | null
+          rok_zapisu: number
+          zverejneno_at?: string | null
+        }
+        Update: {
+          dokument_id?: string | null
+          los_pritomni?: string | null
+          losovano_at?: string | null
+          protokol_at?: string | null
+          rok_zapisu?: number
+          zverejneno_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrollment_rizeni_dokument_id_fkey"
+            columns: ["dokument_id"]
+            isOneToOne: false
+            referencedRelation: "dokumenty"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollment_rizeni_dokument_id_fkey"
+            columns: ["dokument_id"]
+            isOneToOne: false
+            referencedRelation: "dokumenty_platne"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       enrollment_settings: {
         Row: {
           id: number
+          kapacita: number
           okno_do: string | null
           okno_od: string | null
+          termin_nahlizeni: string | null
+          termin_seznamu: string | null
+          termin_zapisu: string | null
           updated_at: string
           updated_by: string | null
           zapis_otevren: boolean
@@ -2705,19 +2956,46 @@ export type Database = {
         ComputedFields: never
         Insert: {
           id?: number
+          kapacita?: number
           okno_do?: string | null
           okno_od?: string | null
+          termin_nahlizeni?: string | null
+          termin_seznamu?: string | null
+          termin_zapisu?: string | null
           updated_at?: string
           updated_by?: string | null
           zapis_otevren?: boolean
         }
         Update: {
           id?: number
+          kapacita?: number
           okno_do?: string | null
           okno_od?: string | null
+          termin_nahlizeni?: string | null
+          termin_seznamu?: string | null
+          termin_zapisu?: string | null
           updated_at?: string
           updated_by?: string | null
           zapis_otevren?: boolean
+        }
+        Relationships: []
+      }
+      enrollment_uzaverky: {
+        Row: {
+          rok_zapisu: number
+          uzavrel: string | null
+          uzavreno_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          rok_zapisu: number
+          uzavrel?: string | null
+          uzavreno_at?: string
+        }
+        Update: {
+          rok_zapisu?: number
+          uzavrel?: string | null
+          uzavreno_at?: string
         }
         Relationships: []
       }
@@ -10622,6 +10900,7 @@ export type Database = {
         Args: { p_typ: Database["public"]["Enums"]["enrollment_typ"] }
         Returns: string
       }
+      enrollment_damm: { Args: { p_cislice: string }; Returns: number }
       enrollment_essl_open_spis: {
         Args: { p_application_id: string }
         Returns: string
@@ -10651,6 +10930,10 @@ export type Database = {
           stav: Database["public"]["Enums"]["enrollment_guardian_stav"]
         }[]
       }
+      enrollment_losovat: {
+        Args: { p_pritomni: string; p_rok: number }
+        Returns: undefined
+      }
       enrollment_mark_invite_sent: {
         Args: { p_guardian_id: string }
         Returns: undefined
@@ -10672,6 +10955,12 @@ export type Database = {
           odhl: string
         }[]
       }
+      enrollment_protokol_otevrit: {
+        Args: { p_duvod: string; p_rok: number }
+        Returns: undefined
+      }
+      enrollment_protokol_uzavren: { Args: { p_rok: number }; Returns: boolean }
+      enrollment_protokol_uzavrit: { Args: { p_rok: number }; Returns: string }
       enrollment_record_decision: {
         Args: {
           p_application_id: string
@@ -10682,6 +10971,8 @@ export type Database = {
         }
         Returns: number
       }
+      enrollment_rok_zapisu: { Args: { p_kdy: string }; Returns: number }
+      enrollment_uzavrit_zapis: { Args: { p_rok: number }; Returns: string }
       enrollment_validate_address: {
         Args: {
           p_cislo: string
@@ -10690,6 +10981,20 @@ export type Database = {
           p_ulice: string
         }
         Returns: Json
+      }
+      enrollment_zapis_uzavren: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      enrollment_zverejnit: {
+        Args: {
+          p_duvody?: Json
+          p_nastup: string
+          p_prijato: number
+          p_rok: number
+          p_skolni_rok: string
+        }
+        Returns: number
       }
       essl_log: {
         Args: {

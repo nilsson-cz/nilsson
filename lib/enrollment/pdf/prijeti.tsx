@@ -29,6 +29,8 @@ import {
 } from './layout'
 
 export interface PrijetiData {
+  /** zápis se oznamuje zveřejněním seznamu, přestup doručením */
+  typ: 'zapis' | 'prestup'
   zz_jmeno: string
   zz_adresa_radky: string[]
   zz_adresa_doruceni: string
@@ -99,7 +101,8 @@ function PrijetiDocument({ d }: { d: PrijetiData }) {
 
       <Text style={sf.sekceNadpis}>Poučení</Text>
       <Text style={sf.odstavec}>
-        Proti tomuto rozhodnutí lze podat odvolání ve lhůtě 15 dnů ode dne jeho doručení. Odvolání se
+        Proti tomuto rozhodnutí lze podat odvolání ve lhůtě 15 dnů ode dne{' '}
+        {d.typ === 'zapis' ? 'jeho oznámení, tedy zveřejnění seznamu přijatých uchazečů' : 'jeho doručení'}. Odvolání se
         podává u ředitele {SKOLA.nazevGenitiv} a rozhoduje o něm {ODVOLACI.nazev}, {ODVOLACI.adresa}.
       </Text>
       <Text style={sf.odstavec}>

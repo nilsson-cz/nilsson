@@ -354,7 +354,7 @@ function AlertsWidget({
               severity="info"
               label="Nevyřízená přihláška"
               count={enrollmentPending}
-              href="/dashboard/zapis?stav=k_rozhodnuti"
+              href="/dashboard/zapis/zadosti?stav=k_rozhodnuti"
             />
           )}
           {missingTK > 0 && (

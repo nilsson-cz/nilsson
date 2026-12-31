@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   // Font pro katalogový list musí být přibalen do serverless funkce (Vercel).
   outputFileTracingIncludes: {
     '/dashboard/zaci/[id]/katalogovy-list': ['./lib/katalogovy-list/fonts/**'],
+    '/dashboard/zapis/**': ['./lib/katalogovy-list/fonts/**'],
     '/dashboard/duvera/plakat': ['./lib/katalogovy-list/fonts/**'],
     '/dashboard/duvera/zavazek/pdf': ['./lib/katalogovy-list/fonts/**'],
     '/dashboard/duvera/zprava/pdf': ['./lib/katalogovy-list/fonts/**'],

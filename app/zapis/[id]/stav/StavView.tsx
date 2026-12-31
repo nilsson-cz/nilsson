@@ -29,6 +29,7 @@ interface AppRow {
   soucasna_skola: string | null
   prestup_k_datu: string | null
   created_at: string
+  registracni_cislo: string | null
 }
 
 interface OwnerRow {
@@ -101,6 +102,16 @@ export default function StavView({
           <p className="text-sm text-(--portal-text-muted)">{zprava}</p>
         )}
       </div>
+
+      {app.registracni_cislo && (
+        <div className="portal-card p-5 space-y-2">
+          <p className="text-xs font-medium text-(--portal-text-subtle) uppercase tracking-wide">Registrační číslo</p>
+          <p className="text-3xl font-semibold tabular-nums tracking-widest text-(--portal-text)">{app.registracni_cislo}</p>
+          <p className="text-sm text-(--portal-text-muted)">
+            Číslo si prosím uschovejte. Seznam přijatých dětí zveřejníme pod registračními čísly, beze jmen.
+          </p>
+        </div>
+      )}
 
       <div className="rounded-lg border border-(--portal-border) divide-y divide-(--portal-border)">
         <div className="px-4 py-3">

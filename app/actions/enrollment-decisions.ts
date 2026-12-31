@@ -60,6 +60,7 @@ export async function recordEnrollmentDecision(
   }
 
   revalidatePath('/dashboard/zapis')
+  revalidatePath('/dashboard/zapis/zadosti')
   revalidatePath(`/dashboard/zapis/${input.applicationId}`)
   revalidatePath('/dashboard')
 

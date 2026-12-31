@@ -1,10 +1,12 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import type { Database } from '@/types/database'
 import { notifyDiscordMessage } from '@/lib/discord'
 import { sendGuardianInvite } from '@/lib/enrollment/send-guardian-invite'
+import { posliRegistracniCislo } from '@/lib/enrollment/send-registracni-cislo'
 import { zkontrolujRodneCislo, pohlaviZRodnehoCisla, jeCeskeObcanstvi } from '@/lib/rodne-cislo'
 import type {
   EnrollmentTyp,
@@ -67,6 +69,9 @@ export async function createEnrollmentApplication(
     // Otevírací okno zavřené → srozumitelná hláška
     if (error.message?.includes('zápis není otevřený')) {
       return { success: false, error: 'Zápis aktuálně není otevřený.' }
+    }
+    if (error.message?.includes('ZAPIS_UZAVREN')) {
+      return { success: false, error: 'Přihlášky k zápisu jsou už uzavřené.' }
     }
     return { success: false, error: 'Nepodařilo se založit žádost. Zkuste to znovu.' }
   }
@@ -738,7 +743,22 @@ export async function submitEnrollmentApplication(
   })
 
   if (esslErr) {
+    if (esslErr.message?.includes('ZAPIS_UZAVREN')) {
+      return { success: false, error: 'Přihlášky k zápisu jsou už uzavřené, žádost nejde odeslat. Kontaktujte prosím školu.' }
+    }
     return { success: false, error: 'Odeslání žádosti selhalo při zakládání spisu. Zkuste to znovu.' }
+  }
+
+  // Registrační číslo přidělil trigger při odeslání (migrace 213); rodič ho vidí
+  // na stavové stránce, e-mail je navíc a jeho výpadek odeslání žádosti nesmí shodit.
+  if (app.typ === 'zapis') {
+    after(async () => {
+      try {
+        await posliRegistracniCislo(appId)
+      } catch (e) {
+        console.error('[zapis] e-mail s registračním číslem neodešel:', e)
+      }
+    })
   }
 
   // Discord notifikace škole (neblokující) — kanál Administrativa.

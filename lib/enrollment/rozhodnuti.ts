@@ -32,12 +32,15 @@ export const ROZHODNUTI_LABELS: Record<EnrollmentRozhodnuti, string> = {
 // smysl jen jako autoremedura (oprava předchozího rozhodnutí).
 export function dostupneAkce(
   stav: string,
-  typ: 'zapis' | 'prestup'
+  typ: 'zapis' | 'prestup',
+  /** zápis před zveřejněním: přijetí a nepřijetí se vydává jen hromadně */
+  zapisZverejnen = true,
 ): EnrollmentRozhodnuti[] {
   if (stav === 'k_rozhodnuti') {
     if (typ === 'prestup') {
       return ['prijat', 'prestup_zamitnut', 'stornovano_rodicem', 'nedostavili_se']
     }
+    if (!zapisZverejnen) return ['odklad', 'stornovano_rodicem', 'nedostavili_se']
     return [
       'prijat',
       'nepryjat_kapacita',
@@ -65,3 +68,13 @@ export const VOLITELNY_DUVOD: EnrollmentRozhodnuti[] = [
   'prestup_zamitnut',
   'autoremedura_nepryjat',
 ]
+
+// Návrhy u hromadného zveřejnění zápisu (enrollment_hodnoceni.navrh, migrace 214).
+export const NAVRH_LABELS = {
+  prijat: 'Přijmout',
+  nepryjat_kapacita: 'Nepřijmout, kapacita',
+  nepryjat_jiny_duvod: 'Nepřijmout, jiný důvod',
+  odklad: 'Odklad',
+  nedostavili_se: 'Nedostavili se',
+  stornovano_rodicem: 'Rodič vzal zpět',
+} as const

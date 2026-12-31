@@ -63,6 +63,25 @@ export default async function ZapisDetailPage({
     ? await supabase.from('skolsky_rejstrik').select('nazev').eq('izo', app.spadova_skola_izo).maybeSingle()
     : { data: null }
 
+  // Po nevratném uzavření už žádost o zápis nejde odeslat (hlídá i databáze) —
+  // říct to hned, ne až na konci dotazníku.
+  const { data: uzavreno } = app.typ === 'zapis'
+    ? await supabase.rpc('enrollment_zapis_uzavren')
+    : { data: false }
+  if (uzavreno) {
+    return (
+      <div className="max-w-lg mx-auto py-6">
+        <div className="portal-card p-5 space-y-3">
+          <span className="portal-pill portal-pill-warn">Zápis uzavřen</span>
+          <p className="text-sm text-(--portal-text-muted)">
+            Přihlášky k zápisu jsou uzavřené a tuto rozpracovanou žádost už nejde odeslat.
+            Kontaktujte prosím školu.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <EnrollmentWizard
       app={app as any}

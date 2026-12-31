@@ -22,6 +22,7 @@ import DokumentyPanel from './_components/DokumentyPanel'
 import PredchoziSkolaEditor from './_components/PredchoziSkolaEditor'
 import SpadovaSkolaEditor from './_components/SpadovaSkolaEditor'
 import { adresatZRejstriku } from '@/lib/enrollment/spadova-skola'
+import { nactiRizeni } from '@/lib/enrollment/komise-queries'
 
 export const metadata = { title: 'Detail žádosti — IS Nilsson' }
 export const dynamic = 'force-dynamic'
@@ -95,14 +96,16 @@ export default async function ZapisDetailPage({
         />
       )
 
-  const [guardians, decisions] = await Promise.all([
+  const [guardians, decisions, rizeni] = await Promise.all([
     getEnrollmentGuardians(id),
     getEnrollmentDecisions(id),
+    app.typ === 'zapis' ? nactiRizeni(odvodRokZapisuZDatumu(app.created_at)) : null,
   ])
+  const cekaNaZverejneni = rizeni !== null && !rizeni.zverejnenoAt && app.stav === 'k_rozhodnuti'
 
   const owner = guardians.find((g) => g.role_v_zadosti === 'vlastnik')
   const coGuardians = guardians.filter((g) => g.role_v_zadosti !== 'vlastnik')
-  const akce = dostupneAkce(app.stav, app.typ)
+  const akce = dostupneAkce(app.stav, app.typ, !cekaNaZverejneni)
   const posledniRozhodnuti = (decisions[0]?.rozhodnuti as EnrollmentRozhodnuti | undefined) ?? null
   const dokumenty = [
     ...dostupneDokumenty(app.typ, posledniRozhodnuti),
@@ -151,6 +154,7 @@ export default async function ZapisDetailPage({
       ? formatDate(decisions[0].datum_nastupu)
       : `1. září ${rokZapisu + 1}`,
     skolniRok: decisions[0]?.cilovy_school_year || `${rokZapisu}/${rokZapisu + 1}`,
+    oduvodneniNeprijeti: posledniRozhodnuti === 'nepryjat_kapacita' ? decisions[0]?.duvod ?? '' : '',
     zastaveniDuvod: (posledniRozhodnuti === 'nedostavili_se' ? 'bezpredmetna' : 'zpetvzeti') as
       | 'zpetvzeti'
       | 'bezpredmetna',
@@ -159,7 +163,7 @@ export default async function ZapisDetailPage({
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div>
-        <Link href="/dashboard/zapis" className="text-sm text-gray-400 hover:text-gray-600">
+        <Link href="/dashboard/zapis/zadosti" className="text-sm text-gray-400 hover:text-gray-600">
           ← Zpět na seznam
         </Link>
         <div className="flex items-center justify-between mt-1 flex-wrap gap-2">
@@ -172,6 +176,7 @@ export default async function ZapisDetailPage({
         </div>
         <p className="text-sm text-gray-500 mt-0.5">
           {app.typ === 'zapis' ? 'Zápis' : 'Přestup'} · nar. {formatDate(app.datum_narozeni)}
+          {app.registracni_cislo && <> · registrační číslo <strong className="tabular-nums">{app.registracni_cislo}</strong></>}
           {app.spis_id && (
             <>
               {' · '}
@@ -184,7 +189,19 @@ export default async function ZapisDetailPage({
       </div>
 
       {/* Rozhodnutí */}
+      {cekaNaZverejneni && (
+        <p className="text-sm text-gray-500">
+          Přijetí a nepřijetí se vydává všem najednou na stránce{' '}
+          <Link href="/dashboard/zapis/vysledky" className="text-orange-600 hover:underline">Výsledky</Link>.
+          Odklad a další možnosti níže rodič uvidí hned.
+        </p>
+      )}
       <DecisionForm applicationId={app.id} dostupneRozhodnuti={akce} />
+      {rizeni?.protokolAt && (
+        <a href={`/dashboard/zapis/${app.id}/vypis-bodu`} className="inline-block text-sm text-orange-600 hover:underline">
+          Výpis bodů dítěte pro nahlížení do spisu (PDF)
+        </a>
+      )}
 
       {/* Dokumenty ke stažení — dle výsledku rozhodnutí (director-only) */}
       <DokumentyPanel applicationId={app.id} nabidka={dokumenty} prefill={dokumentyPrefill} />

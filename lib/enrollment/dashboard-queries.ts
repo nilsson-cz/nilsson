@@ -33,6 +33,8 @@ export interface EnrollmentListRow {
   datum_narozeni: string
   created_at: string
   spis_id: string | null
+  registracni_cislo: string | null
+  registracni_cislo_email_at: string | null
   rok_zapisu: number
   vlastnik_jmeno: string | null
   // symboly v přehledu (lib/enrollment/uplnost.ts)
@@ -52,6 +54,7 @@ export interface EnrollmentApplicationDetail {
   typ: EnrollmentTyp
   stav: EnrollmentStav
   spis_id: string | null
+  registracni_cislo: string | null
   student_id: string | null
   migrated_at: string | null
 
@@ -144,7 +147,7 @@ export async function getEnrollmentApplications(
   let query = supabase
     .from('enrollment_applications')
     .select(
-      'id, typ, stav, dite_jmeno, dite_prijmeni, datum_narozeni, created_at, spis_id, spadova_skola_zdroj, spadova_skola_izo, predchozi_skola_volba, predchozi_skola_izo, dosavadni_skola, druhy_zastupce_duvod'
+      'id, typ, stav, dite_jmeno, dite_prijmeni, datum_narozeni, created_at, spis_id, registracni_cislo, registracni_cislo_email_at, spadova_skola_zdroj, spadova_skola_izo, predchozi_skola_volba, predchozi_skola_izo, dosavadni_skola, druhy_zastupce_duvod'
     )
     .order('created_at', { ascending: false })
 
@@ -196,6 +199,8 @@ export async function getEnrollmentApplications(
     datum_narozeni: r.datum_narozeni,
     created_at: r.created_at,
     spis_id: r.spis_id,
+    registracni_cislo: r.registracni_cislo,
+    registracni_cislo_email_at: r.registracni_cislo_email_at,
     rok_zapisu: r.rok_zapisu,
     vlastnik_jmeno: vlastnik.get(r.id) ?? null,
     spadova: spadovaUplnost(r, nazevSkoly.get(r.spadova_skola_izo ?? '') ?? null),
@@ -258,21 +263,28 @@ export interface EnrollmentSettingsRow {
   zapis_otevren: boolean
   okno_od: string | null
   okno_do: string | null
+  termin_zapisu: string | null
+  termin_nahlizeni: string | null
+  termin_seznamu: string | null
 }
 
 export async function getEnrollmentSettings(): Promise<EnrollmentSettingsRow> {
   const supabase = await createSupabaseServerClient()
   const { data } = await supabase
     .from('enrollment_settings')
-    .select('zapis_otevren, okno_od, okno_do')
+    .select('zapis_otevren, okno_od, okno_do, termin_zapisu, termin_nahlizeni, termin_seznamu')
     .eq('id', 1)
     .maybeSingle()
-  return (data as any) ?? { zapis_otevren: false, okno_od: null, okno_do: null }
+  return data ?? {
+    zapis_otevren: false, okno_od: null, okno_do: null,
+    termin_zapisu: null, termin_nahlizeni: null, termin_seznamu: null,
+  }
 }
 
 // ── CSV export dat (jméno dítěte + kontakt primárního zástupce) ─────────
 
 export interface EnrollmentCsvRow {
+  registracni_cislo: string
   dite_jmeno: string
   dite_prijmeni: string
   datum_narozeni: string
@@ -290,7 +302,7 @@ export async function getEnrollmentCsvData(
 
   const { data: apps } = await supabase
     .from('enrollment_applications')
-    .select('id, typ, stav, dite_jmeno, dite_prijmeni, datum_narozeni, created_at')
+    .select('id, registracni_cislo, typ, stav, dite_jmeno, dite_prijmeni, datum_narozeni, created_at')
     .order('created_at', { ascending: false })
 
   const filtered = ((apps as any[]) ?? []).filter(
@@ -313,6 +325,7 @@ export async function getEnrollmentCsvData(
   return filtered.map((a) => {
     const g = byApp.get(a.id)
     return {
+      registracni_cislo: a.registracni_cislo ?? '',
       dite_jmeno: a.dite_jmeno,
       dite_prijmeni: a.dite_prijmeni,
       datum_narozeni: a.datum_narozeni,
