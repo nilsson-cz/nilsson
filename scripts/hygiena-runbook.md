@@ -9,8 +9,8 @@ Doprovodné SQL: [`scripts/db-audit.sql`](./db-audit.sql).
    s migračními soubory i s `types/database.ts`.
 2. **Vícepříkazové migrace mohou doběhnout jen zčásti** → půl-vytvořené objekty.
 3. **`web` schéma není v migracích vůbec** — a už jednou shodilo produkci.
-4. **Stovky `(supabase as any)`** obcházejí typy i FK → osiřelá data se hromadí
-   potichu.
+4. **`(supabase as any)`** obchází typy i FK → osiřelá data se hromadí potichu.
+   Od 2026-08-15 je baseline 0, nový cast zastaví CI.
 
 Proto je hygiena **opakovaný proces**, ne jednorázový úklid.
 
@@ -64,7 +64,14 @@ nebo srovnat živou DB.
 ### 2. Backend audit (SQL)
 
 Spusť [`scripts/db-audit.sql`](./db-audit.sql) v Supabase SQL editoru
-**pod adminem** (service role — jinak RLS maskuje počty). Projdi dotazy 1–9b:
+**pod adminem** (service role — jinak RLS maskuje počty), nebo po blocích přes CLI
+v transakci jen pro čtení (role `supabase_read_only_user` RLS obchází, počty sedí):
+
+```bash
+npx --yes supabase db query --remote --read-only --output csv --file blok.sql
+```
+
+Projdi dotazy 1–9b:
 
 | # | Co hledá | Reakce |
 |---|----------|--------|
@@ -83,7 +90,7 @@ Spusť [`scripts/db-audit.sql`](./db-audit.sql) v Supabase SQL editoru
 ### 3. Frontend audit (mrtvý kód)
 
 ```bash
-npx knip          # mrtvé soubory, nepoužité exporty i npm závislosti (hlavní nástroj)
+npx knip@5        # mrtvé soubory, exporty i npm závislosti (nastavení v knip.json)
 npx ts-prune      # nepoužité exporty (doplňková heuristika)
 ```
 
@@ -91,6 +98,12 @@ Křížová kontrola DB→FE — tabulka, kterou frontend nikde nepoužívá:
 
 ```bash
 grep -rl "nazev_tabulky" app lib components || echo "NIKDE — kandidát na backend audit"
+```
+
+Kontrola cronů — každý workflow musí volat existující endpoint a neselhávat:
+
+```bash
+gh run list --limit 200 --json workflowName,conclusion --jq 'group_by(.workflowName)[]|"\(.[0].workflowName): \(length), selhalo \(map(select(.conclusion=="failure"))|length)"'
 ```
 
 ### 4. Metriky dluhu (trend v čase)
@@ -137,14 +150,29 @@ _(Aktualizuj při každém sprintu.)_
 - [x] ~~Root `payments.ts` smazán~~ — byl mrtvý duplikát
       `app/actions/payments.ts` (0 importů). **`proxy.ts` NEmazat** — je to
       aktivní Next proxy (access gate pro `/zivot`, volá `lib/zivot-gate.ts`).
-- [ ] `(supabase as any)` burndown (baseline **233**). Institucionalizováno:
-      `npm run db:types` regeneruje typy, `npm run check:as-any` + CI (`ci.yml`)
-      hlídají, že číslo neroste. Vlastní burndown **nedělat naráz** — každý cast
-      existuje, protože tabulka není v `database.ts`. Postup: `db:types`, pak rušit
-      casty modul po modulu při dotyku, po poklesu snížit BASELINE ve scriptu.
-- [ ] Duplicitní prefixy migrací 027/028/037/050. **Nepřejmenovávat** —
+- [x] ~~`(supabase as any)` burndown~~ — 233 → 0 (2026-08-15), hlídá CI.
+- [ ] Duplicitní prefixy migrací 025/027/028/037/050/097. **Nepřejmenovávat** —
       migrace už jsou ručně spuštěné v Supabase; přejmenování je jen kosmetika
       a rozbíjí auditní stopu. Kolize řešit jen u BUDOUCÍCH migrací (unikátní NNN).
+
+### Sprint 2027-Q1 (2027-01-01)
+
+Drift typů: žádný. Osiřelé řádky: 0. Typecheck a testy v pořádku.
+
+- [x] Migrace 216 (spuštěna a ověřena v DB) — `matrika_future_payment_obligations` vracela platební
+      předpisy žáka komukoli, kdo zná jeho UUID; + REVOKE anon u dalších SECDEF funkcí.
+- [x] ~~Migrace 215 — DROP karantény `_attic_*` (094 + 095)~~ — spuštěna a ověřena v DB, typy přegenerovány.
+- [ ] **VP Alerts** — workflow každé pondělí volá `/api/cron/vp-alerts`, který nikdy
+      nevznikl (404). Alerty VP se proto z cronu negenerují. Doplnit endpoint, nebo zrušit.
+- [ ] **Zranitelné závislosti** — `npm audit` hlásí kritické chyby v `next` 16.2.6.
+- [ ] Nevyužité indexy `idx_ruian_adr_psc` a `idx_ruian_adr_nazev_casti` (42 MB ze 44 MB).
+- [ ] 36 nepoužitých exportů (`npx knip@5`), z toho 8 server actions bez volajícího.
+- [ ] Sloupce bez FK: zbývá 10, jen audit/log/polymorfní odkazy; prověřit
+      `attendance_records.event_id` a `slot_id`.
+- [x] Smazány `fio-export.json` (uložená úvodní stránka banky, žádná data),
+      `patch_debug.ps1`, `types/supabase.ts`, závislosti `@vercel/analytics`, `@types/marked`.
+- [x] RLS bez politiky (10 tabulek): `duvera_*`, `odchod_discord_zprava`, `ds_zpravy`
+      a `enrollment_cisla_zasoba` — deny-all, přístup jen přes server.
 
 ## Čtvrtletní připomínka (Discord #nilsson)
 

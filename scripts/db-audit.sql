@@ -93,21 +93,21 @@ order by 1, 2;
 --    (inserty přes `(supabase as any)` obcházejí typy i FK)
 --    ➜ Zvaž doplnění FOREIGN KEY ... ON DELETE — orphan se změní v tvrdou chybu.
 -- -----------------------------------------------------------------------------
-select c.table_schema, c.table_name, c.column_name
-from information_schema.columns c
-where c.table_schema in ('public','web')
-  and c.column_name like '%\_id' escape '\'
-  and c.column_name <> 'id'
+--    Přes pg_constraint, ne information_schema: ta ukazuje cizí klíče jen
+--    vlastníkovi tabulek, takže pod rolí jen pro čtení hlásila stovky falešných.
+--    Bere jen sloupce typu uuid (ostatní *_id jsou externí identifikátory).
+select n.nspname as schema, c.relname as tabulka, a.attname as sloupec
+from pg_attribute a
+join pg_class c     on c.oid = a.attrelid
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname in ('public','web')
+  and c.relkind = 'r'
+  and a.attnum > 0 and not a.attisdropped
+  and a.attname like '%\_id'
+  and a.atttypid = 'uuid'::regtype
   and not exists (
-    select 1
-    from information_schema.key_column_usage k
-    join information_schema.table_constraints tc
-      on tc.constraint_name   = k.constraint_name
-     and tc.constraint_schema = k.constraint_schema
-    where tc.constraint_type = 'FOREIGN KEY'
-      and k.table_schema = c.table_schema
-      and k.table_name   = c.table_name
-      and k.column_name  = c.column_name)
+    select 1 from pg_constraint k
+    where k.conrelid = c.oid and k.contype = 'f' and a.attnum = any (k.conkey))
 order by 1, 2, 3;
 
 
@@ -182,7 +182,9 @@ order by s.shared desc;
 -- -----------------------------------------------------------------------------
 -- 7) „STUDENÉ" TABULKY — od resetu statistik nikdo nečetl ani nezapsal
 --    reads = 0 u tabulky, která tu je měsíce → kandidát na karanténu.
---    (Pozn.: statistiky se nulují restartem/ANALYZE — čti relativně, ne absolutně.)
+--    (Pozn.: statistiky se nulují restartem/ANALYZE — čti relativně, ne absolutně.
+--     n_live_tup = 0 NEZNAMENÁ prázdnou tabulku: _attic_lunch_allergens měla 14
+--     řádků. Před karanténou a DROP vždy ověř přes count(*).)
 -- -----------------------------------------------------------------------------
 select schemaname, relname, n_live_tup,
        seq_scan, idx_scan,

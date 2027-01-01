@@ -6,7 +6,7 @@
 // Celý soubor se stáhne najednou (bez range requestů) — signed URL má TTL 5 min.
 
 import { useEffect, useRef, useState } from 'react'
-import type { PDFDocumentProxy } from 'pdfjs-dist'
+import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist'
 
 type Props = {
   url: string
@@ -91,13 +91,16 @@ export function PdfViewer({ url, onKonec, onChyba }: Props) {
   // Načtení dokumentu.
   useEffect(() => {
     let zruseno = false
-    let nacteny: PDFDocumentProxy | null = null
+    let uloha: PDFDocumentLoadingTask | null = null
     ;(async () => {
       try {
-        const pdfjs = await import('pdfjs-dist')
-        pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
-        const d = await pdfjs.getDocument({ url, disableRange: true, disableStream: true }).promise
-        nacteny = d
+        // Legacy build: hlavní build pdf.js 6 vyžaduje nejnovější prohlížeče, tenhle
+        // má doplňky i pro starší telefony. Worker musí být ze stejného buildu.
+        const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+        if (zruseno) return
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/legacy/build/pdf.worker.min.mjs', import.meta.url).toString()
+        uloha = pdfjs.getDocument({ url, disableRange: true, disableStream: true })
+        const d = await uloha.promise
         const r: Rozmer[] = []
         for (let i = 1; i <= d.numPages; i++) {
           const vp = (await d.getPage(i)).getViewport({ scale: 1 })
@@ -115,7 +118,7 @@ export function PdfViewer({ url, onKonec, onChyba }: Props) {
     })()
     return () => {
       zruseno = true
-      void nacteny?.destroy()
+      void uloha?.destroy()
     }
   }, [url])
 

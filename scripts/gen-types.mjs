@@ -20,7 +20,7 @@ import { execSync } from 'node:child_process'
 import { writeFileSync, statSync } from 'node:fs'
 
 const TARGET = 'types/database.ts'
-const CMD = 'npx --yes supabase gen types typescript --linked --schema public,web'
+const CMD = 'npx --yes supabase gen types typescript --remote --schema public,web'
 
 let out = ''
 try {

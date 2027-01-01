@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["lib/**/*.test.ts", "scripts/**/*.{ts,mjs}", "public/sw.js"],
+  "project": ["{app,lib,components,emails,types}/**/*.{ts,tsx}", "scripts/**/*.{ts,mjs}", "*.{ts,mjs}"],
+  "ignore": ["types/database.ts"],
+  "ignoreDependencies": ["postcss"],
+  "ignoreExportsUsedInFile": true
+}

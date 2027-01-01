@@ -14,257 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      _attic_comm_campaign_recipients: {
-        Row: {
-          campaign_id: string
-          guardian_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          campaign_id: string
-          guardian_id: string
-        }
-        Update: {
-          campaign_id?: string
-          guardian_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "comm_campaign_recipients_campaign_id_fkey"
-            columns: ["campaign_id"]
-            isOneToOne: false
-            referencedRelation: "_attic_comm_campaigns"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "comm_campaign_recipients_guardian_id_fkey"
-            columns: ["guardian_id"]
-            isOneToOne: false
-            referencedRelation: "guardians"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      _attic_comm_campaigns: {
-        Row: {
-          body_html: string | null
-          body_text: string | null
-          created_at: string
-          created_by: string
-          id: string
-          sent_at: string | null
-          status: string
-          subject: string
-          target_ref: string | null
-          target_type: string
-          title: string
-        }
-        ComputedFields: never
-        Insert: {
-          body_html?: string | null
-          body_text?: string | null
-          created_at?: string
-          created_by: string
-          id?: string
-          sent_at?: string | null
-          status?: string
-          subject: string
-          target_ref?: string | null
-          target_type: string
-          title: string
-        }
-        Update: {
-          body_html?: string | null
-          body_text?: string | null
-          created_at?: string
-          created_by?: string
-          id?: string
-          sent_at?: string | null
-          status?: string
-          subject?: string
-          target_ref?: string | null
-          target_type?: string
-          title?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "comm_campaigns_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "staff"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      _attic_comm_log: {
-        Row: {
-          campaign_id: string
-          email_address: string
-          error_detail: string | null
-          guardian_id: string
-          id: string
-          resend_message_id: string | null
-          sent_at: string | null
-          status: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          campaign_id: string
-          email_address: string
-          error_detail?: string | null
-          guardian_id: string
-          id?: string
-          resend_message_id?: string | null
-          sent_at?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          campaign_id?: string
-          email_address?: string
-          error_detail?: string | null
-          guardian_id?: string
-          id?: string
-          resend_message_id?: string | null
-          sent_at?: string | null
-          status?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "comm_log_campaign_id_fkey"
-            columns: ["campaign_id"]
-            isOneToOne: false
-            referencedRelation: "_attic_comm_campaigns"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "comm_log_guardian_id_fkey"
-            columns: ["guardian_id"]
-            isOneToOne: false
-            referencedRelation: "guardians"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      _attic_hospitace: {
-        Row: {
-          created_at: string
-          datum: string
-          hospitant_inst: string | null
-          hospitant_jmeno: string
-          id: string
-          poznamka: string | null
-          typ: string
-          zaznam_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          datum: string
-          hospitant_inst?: string | null
-          hospitant_jmeno: string
-          id?: string
-          poznamka?: string | null
-          typ: string
-          zaznam_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          datum?: string
-          hospitant_inst?: string | null
-          hospitant_jmeno?: string
-          id?: string
-          poznamka?: string | null
-          typ?: string
-          zaznam_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "hospitace_zaznam_id_fkey"
-            columns: ["zaznam_id"]
-            isOneToOne: false
-            referencedRelation: "tridni_kniha_zaznamy"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      _attic_lunch_allergens: {
-        Row: {
-          code: number
-          name_cs: string
-        }
-        ComputedFields: never
-        Insert: {
-          code: number
-          name_cs: string
-        }
-        Update: {
-          code?: number
-          name_cs?: string
-        }
-        Relationships: []
-      }
-      _attic_student_notes: {
-        Row: {
-          created_at: string
-          created_by: string
-          id: string
-          is_safety_relevant: boolean
-          note_text: string
-          student_id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          created_by: string
-          id?: string
-          is_safety_relevant?: boolean
-          note_text: string
-          student_id: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string
-          id?: string
-          is_safety_relevant?: boolean
-          note_text?: string
-          student_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "student_notes_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "staff"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "student_notes_student_id_fkey"
-            columns: ["student_id"]
-            isOneToOne: false
-            referencedRelation: "students"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      _attic_v_staff_id: {
-        Row: {
-          id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          id?: string | null
-        }
-        Update: {
-          id?: string | null
-        }
-        Relationships: []
-      }
       absence_requests: {
         Row: {
           cancelled_at: string | null
@@ -11965,10 +11714,6 @@ export type Database = {
         Args: { p_student_id: string }
         Returns: boolean
       }
-      staff_can_read_campaign: {
-        Args: { p_campaign_id: string }
-        Returns: boolean
-      }
       student_is_attending: { Args: { p_student_id: string }; Returns: boolean }
       tripartita_slot_open_for_student: {
         Args: { p_group_id: string; p_student_id: string }
@@ -11980,6 +11725,15 @@ export type Database = {
         Returns: {
           mesic: string
           pocet: number
+        }[]
+      }
+      vp_alert_nalezy: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          alert_type: string
+          care_id: string
+          message: string
+          severity: string
         }[]
       }
       zajistit_kontejnery_bloku: {
